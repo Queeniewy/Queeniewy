@@ -769,3 +769,48 @@ window.PD_NOTES.push(
 <li>「亮句」只有 2 至 3 處？</li>
 <li>結尾獨立成段，用細節呼應開頭，沒有加入新內容？</li></ol>`}
 );
+
+/* ---------- TED Talks (Read tab, English) ---------- */
+(function(){
+function T(id,slug,title,speaker,themes,summary,vocab,use){
+  return {id:id,s:"eng",kind:"TED Talk",ted:slug,title:title,src:speaker+" · "+themes,
+   html:`<h3>What it's about</h3><p>${summary}</p>
+<h3>Useful words for this topic</h3><ol class="ins">${vocab.map(v=>`<li><mark>${v[0]}</mark>: ${v[1]}</li>`).join("")}</ol>
+<h3>Use it in DSE</h3><ol class="ins">${use.map(u=>`<li>${u}</li>`).join("")}</ol>
+<div class="pat"><h3>How to listen</h3><ol class="ins"><li>First time: just listen for the main idea.</li><li>Second time: turn on English subtitles and pause to note 3 new phrases.</li><li>Shadowing: replay one minute and say it together with the speaker, copying the stress and pauses.</li></ol></div>`};
+}
+window.PD_NOTES.push(
+T("ted-robinson","sir_ken_robinson_do_schools_kill_creativity","Do schools kill creativity?","Ken Robinson","Education",
+ "Robinson argues that schools rank subjects in a strict order, with maths and languages at the top and the arts at the bottom, and that this teaches children to fear being wrong. He believes creativity should be treated as seriously as literacy, and that many talented people are written off because their gifts do not fit the exam system.",
+ [["stigmatize mistakes","treat mistakes as shameful"],["a hierarchy of subjects","a ranking of school subjects by importance"],["educate people out of their creative capacities","make them lose creativity through schooling"],["squander talent","waste ability"],["rethink the fundamental principles","change the basic ideas"]],
+ ["Writing: \"Hong Kong's exam-oriented system stifles creativity.\" Discuss.","Speaking: Should arts subjects be compulsory in senior secondary school?","Link to your notes: spoon-feeding, pressure-cooker, high-stakes education system."]),
+T("ted-duckworth","angela_lee_duckworth_grit_the_power_of_passion_and_perseverance","Grit: the power of passion and perseverance","Angela Lee Duckworth","Success, motivation",
+ "After teaching maths, Duckworth noticed that the most successful students were not always the most talented. Her research suggests that grit, meaning passion and perseverance for long-term goals, predicts success better than talent alone, and she points to a growth mindset as one way to build it.",
+ [["grit","passion and perseverance for long-term goals"],["stamina","the ability to keep going for a long time"],["a marathon, not a sprint","a long effort, not a short one"],["persevere","keep trying despite difficulty"],["setbacks","problems that delay progress"]],
+ ["Writing: Is talent or hard work more important for success?","Chinese writing link: 堅持 (徐夢桃) works as an argument in both languages.","Speaking: How can schools help students cope with failure?"]),
+T("ted-mcgonigal","kelly_mcgonigal_how_to_make_stress_your_friend","How to make stress your friend","Kelly McGonigal","Stress, mental health",
+ "McGonigal, a health psychologist, explains that how we think about stress changes how our body reacts to it. People who see their racing heart as preparing them for a challenge cope better, and reaching out to others when stressed builds resilience.",
+ [["resilience","the ability to recover from difficulty"],["a stress response","the body's reaction to pressure"],["rise to the challenge","deal successfully with a difficult situation"],["reach out to","contact someone for help or support"],["harmful / detrimental to","causing damage to"]],
+ ["Writing: How can teenagers manage academic stress? (Link: buckled under pressure, mental anguish)","Speaking: Should schools provide more mental health support?","Use \"bears witness to\" and \"it is little wonder that\" from your notes."]),
+T("ted-dweck","carol_dweck_the_power_of_believing_that_you_can_improve","The power of believing that you can improve","Carol Dweck","Learning, mindset",
+ "Dweck describes a school that gives the grade \"Not Yet\" instead of a fail, showing students they are on a learning curve. She compares a growth mindset, where ability can be developed, with a fixed mindset, and suggests praising effort and strategies rather than intelligence.",
+ [["growth mindset","the belief that ability can improve with effort"],["fixed mindset","the belief that ability cannot change"],["on a learning curve","still in the process of learning"],["praise the process","praise effort and strategy, not talent"],["run from difficulty","avoid challenges"]],
+ ["Writing: Should schools stop ranking students?","Speaking: Is praise good or bad for students?","Pair with Duckworth's talk as two pieces of evidence for one argument."]),
+T("ted-urban","tim_urban_inside_the_mind_of_a_master_procrastinator","Inside the mind of a master procrastinator","Tim Urban","Time management",
+ "Urban uses funny characters to explain procrastination: a Rational Decision-Maker, an Instant Gratification Monkey that wants easy fun, and a Panic Monster that only wakes up near a deadline. He warns that the worst procrastination happens where there are no deadlines at all.",
+ [["procrastinate","delay doing something"],["instant gratification","wanting pleasure immediately"],["looming deadline","a deadline that is coming soon"],["put something on the back burner","delay dealing with it (from your notes)"],["self-discipline","the ability to control yourself"]],
+ ["Writing: Write a letter giving advice to a classmate who leaves revision to the last minute.","Speaking: Does social media make teenagers less productive?","Use \"a prerequisite for\" from your notes: Self-discipline is a prerequisite for academic success."]),
+T("ted-turkle","sherry_turkle_connected_but_alone","Connected, but alone?","Sherry Turkle","Technology, relationships",
+ "Turkle argues that devices let us be together physically while our attention is elsewhere. She says we are swapping real conversation for quick connection, expecting more from technology and less from each other, and she suggests creating device-free spaces and valuing solitude.",
+ [["alone together","with others but not really engaging with them"],["conversation vs connection","deep talk vs quick messages"],["device-free spaces","places where phones are not used"],["solitude","being alone in a healthy, reflective way"],["erode","slowly weaken"]],
+ ["Writing: Social media does more harm than good to friendships. Do you agree?","Speaking: Should schools ban phones during lunch?","Link to your notes: netizens, offensive remarks, the lasting damage they inflict."]),
+T("ted-adichie","chimamanda_ngozi_adichie_the_danger_of_a_single_story","The danger of a single story","Chimamanda Ngozi Adichie","Culture, stereotypes",
+ "The Nigerian novelist explains how hearing only one story about a people or a place creates stereotypes. She shares how her childhood reading and other people's assumptions about Africa showed her that stereotypes are not always untrue, but they are incomplete.",
+ [["stereotype","a fixed, oversimplified idea about a group"],["incomplete","missing important parts"],["empathy","understanding how others feel"],["a single story","one narrow version of a person or place"],["misconception","a wrong belief (your notes: deep-rooted misconception)"]],
+ ["Writing: How can the media give a fairer picture of other cultures?","Speaking: How do social media algorithms create a single story?","SBA link: discussing a character's background and how others see them."]),
+T("ted-treasure","julian_treasure_how_to_speak_so_that_people_want_to_listen","How to speak so that people want to listen","Julian Treasure","Speaking skills",
+ "Treasure lists habits that make people stop listening, such as gossip, judging, negativity and complaining. He then suggests a more powerful way of speaking built on honesty, authenticity, integrity and love, and shows how to use your voice through pace, pitch, volume and pauses.",
+ [["authenticity","being true to yourself"],["integrity","being honest and keeping your word"],["prosody","the rise and fall of your voice"],["pace","speed of speaking"],["pause for effect","stop briefly to make a point stronger"]],
+ ["Best for Paper 4 and your SBA presentation: copy his pace and pauses.","Practice: record yourself for one minute and check pace, pitch and pauses.","Useful frame: First, … Second, … Finally, …"])
+);
+})();

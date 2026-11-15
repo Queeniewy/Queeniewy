@@ -178,6 +178,11 @@ textarea{min-height:76px;resize:vertical}
 .prose .pat p{margin:0 0 .5em}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .prose mark{background:none;color:var(--hl)}}
 :root[data-theme="dark"] .prose mark{background:none;color:var(--hl)}
+.tedbox{display:flex;flex-direction:column;gap:8px}
+.vid{position:relative;width:100%;max-width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#111;border:0}
+.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vid-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;font-family:var(--display);font-weight:600;cursor:pointer}
+.tedbox a.ghost{text-decoration:none;color:var(--ink);flex:none}
 .steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
 @media (prefers-reduced-motion: no-preference){.bar i{transition:width .4s}.opt,.btn,.tile{transition:background .15s,border-color .15s,transform .08s}}
 </style>
@@ -209,7 +214,10 @@ const today=()=>dkey(new Date());
 
 let st={srs:{},mc:{},custom:[],goalOn:true,goal:20,log:{},gap:5,sub:'all',time:{},timer:null,range:'week',events:null,planSeg:'cal'};
 try{const r=localStorage.getItem(K);if(r)st=Object.assign(st,JSON.parse(r))}catch(e){}
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+if(!st.dev)st.dev='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+['mcT','delEv','delCard','remote'].forEach(k=>{if(!st[k])st[k]={}});
+let syncTimer=null;
+const save=quiet=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}if(!quiet&&st.sync&&st.sync.token){clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncNow(),8000)}};
 if(!st.events){st.events=[
  {id:'e1',type:'tutor',s:'none',title:'Sunday tutoring',weekly:0,date:'',time:'',note:'Late morning, set the time'},
  {id:'e2',type:'tutor',s:'eng',title:'English tutoring',weekly:0,date:'',time:'',note:'Afternoon, set the time'},
@@ -229,19 +237,22 @@ function grade(c,ok){
   const r=st.srs[c.id]||{box:0,due:0,lapses:0};
   if(ok){r.box=Math.min(r.box+1,IV.length-1);r.due=Date.now()+IV[r.box]*DAY-3600e3}
   else{r.box=0;r.lapses++;r.due=Date.now()+10*60e3}
-  st.srs[c.id]=r;bump();save();
+  r.t=Date.now();st.srs[c.id]=r;bump();save();
 }
-function markMc(id,ok){st.mc[id]=ok?0:(st.mc[id]||0)+1;bump();save()}
+function markMc(id,ok){st.mc[id]=ok?0:(st.mc[id]||0)+1;st.mcT[id]=Date.now();bump();save()}
 function addTime(sub,secs){if(!sub||!(secs>=1))return;const k=today();const d=st.time[k]||(st.time[k]={});d[sub]=Math.round((d[sub]||0)+secs);save()}
 let clk=null,tracked=false;
 function flush(){if(!clk)return;addTime(clk.sub,Math.min((Date.now()-clk.t)/1000,clk.cap||180));clk=null}
 function track(key,sub,cap){tracked=true;if(clk&&clk.key===key)return;flush();clk={key,sub,t:Date.now(),cap}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();else render()});
 const fmtDur=s=>{const m=Math.round(s/60);if(m<60)return m+' min';return Math.floor(m/60)+' h '+(m%60?m%60+' min':'')};
-function timeIn(days){const out={};const d=new Date();for(let i=0;i<days;i++){const t=st.time[dkey(d)]||{};for(const k in t)out[k]=(out[k]||0)+t[k];d.setDate(d.getDate()-1)}return out}
-function timeAll(){const out={};for(const day in st.time)for(const k in st.time[day])out[k]=(out[k]||0)+st.time[day][k];return out}
+function srcs(){return [{log:st.log,time:st.time}].concat(Object.values(st.remote||{}))}
+function logAt(k){return srcs().reduce((a,x)=>a+((x.log||{})[k]||0),0)}
+function timeDay(k){const o={};srcs().forEach(x=>{const t=(x.time||{})[k]||{};for(const s in t)o[s]=(o[s]||0)+t[s]});return o}
+function timeIn(days){const out={};const d=new Date();for(let i=0;i<days;i++){const t=timeDay(dkey(d));for(const k in t)out[k]=(out[k]||0)+t[k];d.setDate(d.getDate()-1)}return out}
+function timeAll(){const out={};srcs().forEach(x=>{const T=x.time||{};for(const day in T)for(const k in T[day])out[k]=(out[k]||0)+T[day][k]});return out}
 const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
-function streak(){let n=0,d=new Date();if(!st.log[dkey(d)])d.setDate(d.getDate()-1);while(st.log[dkey(d)]){n++;d.setDate(d.getDate()-1)}return n}
+function streak(){let n=0,d=new Date();if(!logAt(dkey(d)))d.setDate(d.getDate()-1);while(logAt(dkey(d))){n++;d.setDate(d.getDate()-1)}return n}
 
 let tab='today',ses=null,qz=null,armed=null,openDetail=null,formErr='';
 
@@ -274,7 +285,7 @@ const mkOpts=q=>shuffle(q.o.map((t,j)=>({t,ok:j===0})));
 /* ---------- Today ---------- */
 function vToday(){
   const cs=cards().filter(inSub),due=cs.filter(isDue).length,nw=cs.filter(isNew).length,m=mistakes(),mk=m.c.length+m.m.length;
-  const done=st.log[today()]||0,sk=streak();
+  const done=logAt(today()),sk=streak();
   const ds=new Date().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
   let h=`<header><p class="date">${ds}</p><h1>Today</h1></header>`;
   if(st.goalOn)h+=`<section class="goal" aria-label="Daily goal"><div class="goal-row"><span><b>${done}</b> / ${st.goal} cards</span><span class="muted">${sk?sk+'-day streak':'Start your streak today'}</span></div><div class="bar"><i style="width:${Math.min(100,Math.round(done/st.goal*100))}%"></i></div><span class="muted" style="font-size:.85rem">Studied today: ${fmtDur(sum(timeIn(1)))}</span></section>`;
@@ -352,19 +363,27 @@ function qStart(){const ids=shuffle(MCQ.filter(inSub)).slice(0,10).map(m=>m.id);
 
 /* ---------- Listen ---------- */
 const synth=('speechSynthesis' in window)?window.speechSynthesis:null;let voice=null,zhVoice=null;
-function pickVoice(){if(!synth)return;const vs=synth.getVoices();voice=vs.find(v=>/en[-_]GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null;zhVoice=vs.find(v=>/zh[-_]HK|yue/i.test(v.lang))||vs.find(v=>/zh[-_]TW/i.test(v.lang))||vs.find(v=>/^zh/i.test(v.lang))||null}
-if(synth){pickVoice();synth.onvoiceschanged=pickVoice}
+const VQ=v=>(/premium/i.test(v.name)?3:/enhanced/i.test(v.name)?2:0)+(v.localService?0:0);
+function enVoices(){return synth?synth.getVoices().filter(v=>/^en/i.test(v.lang)).sort((a,b)=>(/GB/i.test(b.lang)-/GB/i.test(a.lang))||(VQ(b)-VQ(a))||a.name.localeCompare(b.name)):[]}
+function zhVoices(){return synth?synth.getVoices().filter(v=>/^zh|yue/i.test(v.lang)).sort((a,b)=>(/HK|yue/i.test(b.lang)-/HK|yue/i.test(a.lang))||(VQ(b)-VQ(a))):[]}
+function pickVoice(){if(!synth)return;const E=enVoices(),Z=zhVoices();voice=E.find(v=>v.name===st.voiceEn)||E[0]||null;zhVoice=Z.find(v=>v.name===st.voiceZh)||Z[0]||null}
+if(synth){pickVoice();synth.onvoiceschanged=()=>{pickVoice();if(tab==='library'&&!ses)render()}}
 const SUB={'₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9','ₙ':'n'};
 const clean=h=>h.replace(/<br>/g,'. ').replace(/<[^>]+>/g,'').replace(/[₀-₉ₙ]/g,d=>SUB[d]).replace(/⁺/g,' plus').replace(/⁻/g,' minus').replace(/→/g,' gives ').replace(/ > /g,' greater than ').replace(/°C/g,' degrees C').replace(/=/g,' double bond ').replace(/conc\./gi,'concentrated');
 const lis={q:[],i:0,ph:'q',on:false,tok:0,lock:null};
-function speak(t){return new Promise(res=>{if(!synth){setTimeout(res,4000);return}const plain=t.replace(/<[^>]+>/g,'');const zh=(plain.match(/[\u4e00-\u9fff]/g)||[]).length>plain.length*0.2;const u=new SpeechSynthesisUtterance(zh?plain.replace(/→/g,'，').replace(/<br>/g,'。'):clean(t));const v=zh?zhVoice:voice;if(v){u.voice=v;u.lang=v.lang}else u.lang=zh?'zh-HK':'en-GB';u.rate=.95;u.onend=res;u.onerror=res;synth.speak(u)})}
+function speak(t,lang){return new Promise(res=>{if(!synth){setTimeout(res,4000);return}
+  const plain=t.replace(/<br>/g,'。').replace(/<[^>]+>/g,'');
+  const zh=lang?lang==='zh':(plain.match(/[\u4e00-\u9fff]/g)||[]).length>plain.length*0.2;
+  const txt=zh?plain.replace(/→/g,'，'):clean(t).replace(/[\u3000-\u303f\u4e00-\u9fff\uff00-\uffef]+/g,' ');
+  const u=new SpeechSynthesisUtterance(txt);const v=zh?zhVoice:voice;if(v){u.voice=v;u.lang=v.lang}else u.lang=zh?'zh-HK':'en-GB';
+  u.rate=zh?.95:(st.rateEn||.92);u.pitch=1;u.onend=res;u.onerror=res;synth.speak(u)})}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function loop(tok){
   while(lis.on&&tok===lis.tok&&lis.q.length){
     const c=byId(lis.q[lis.i]);
-    lis.ph='q';render();await speak(c.q);if(tok!==lis.tok)return;
+    lis.ph='q';render();await speak(c.q,c.s==='chi'?'zh':'en');if(tok!==lis.tok)return;
     await wait(st.gap*1000);if(tok!==lis.tok)return;
-    lis.ph='a';render();await speak(c.a.replace(/<br>/g,'。 ')+(c.marks&&c.marks.length?'. Marking points: '+c.marks.join('. '):''));if(tok!==lis.tok)return;
+    lis.ph='a';render();await speak(c.a.replace(/<br>/g,c.s==='chi'?'。':'. ')+(c.marks&&c.marks.length?'. Marking points: '+c.marks.join('. '):''),c.s==='chi'?'zh':'en');if(tok!==lis.tok)return;
     await wait(1800);if(tok!==lis.tok)return;
     lis.i=(lis.i+1)%lis.q.length;
   }
@@ -387,14 +406,14 @@ function vListen(){
 }
 
 /* ---------- Read ---------- */
-const NOTES=window.PD_NOTES||[];let readId=null,readSpeak=false;
+const NOTES=window.PD_NOTES||[];let readId=null,readSpeak=false,tedOn=null;
 function vRead(){
   if(readId){
     const n=NOTES.find(x=>x.id===readId);
     if(n){track('r'+n.id,n.s,1200);
       return `<div class="ses-head"><button class="ghost" data-act="rback">‹ All notes</button><button class="ghost" data-act="rspeak">${readSpeak?'Stop':'Read aloud'}</button></div>
       <header><p class="date">${SN[n.s]} · ${esc(n.kind)}</p><h1 style="font-size:1.6rem">${esc(n.title)}</h1><p class="src" style="margin-top:6px">${esc(n.src||'')}</p></header>
-      <article class="prose">${n.html}</article>`}
+      ${n.ted?tedBox(n):''}<article class="prose">${n.html}</article>`}
     readId=null;
   }
   let h=`<header><p class="date">Notes to read</p><h1>Read</h1></header>`+chips();
@@ -402,12 +421,18 @@ function vRead(){
   if(!list.length)return h+empty('reading notes');
   return h+`<div class="note-list">${list.map(n=>`<button class="note-item" data-act="ropen" data-arg="${n.id}"><span>${SN[n.s]} · ${esc(n.kind)}</span><b>${esc(n.title)}</b><span>${esc(n.src||'')}</span></button>`).join('')}</div>`;
 }
+function tedBox(n){
+  const url='https://www.ted.com/talks/'+n.ted;
+  const player=tedOn===n.id?`<div class="vid"><iframe src="https://embed.ted.com/talks/${n.ted}" title="${esc(n.title)}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>`
+    :`<button class="vid vid-btn" data-act="tedplay" data-arg="${n.id}"><span class="round" style="width:64px;height:64px;font-size:1.3rem;display:grid;place-items:center">▶</span><span>Play talk</span></button>`;
+  return `<div class="tedbox">${player}<div class="row"><span class="src">Needs internet. Turn on English subtitles in the player.</span><a class="ghost sm" href="${url}" target="_blank" rel="noopener">Open in TED ↗</a></div></div>`;
+}
 async function readAloud(){
   const n=NOTES.find(x=>x.id===readId);if(!n||!synth)return;
   const tmp=document.createElement('div');tmp.innerHTML=n.html;tmp.querySelectorAll('.alt').forEach(x=>x.remove());
   const parts=[...tmp.querySelectorAll('p,li,h3')].map(x=>x.textContent.trim()).filter(Boolean);
   readSpeak=true;render();const tok=++lis.tok;
-  for(const p of parts){if(!readSpeak||tok!==lis.tok)break;await speak(p)}
+  for(const p of parts){if(!readSpeak||tok!==lis.tok)break;await speak(p,n.s==='chi'?'zh':'en')}
   if(tok===lis.tok){readSpeak=false;render()}
 }
 
@@ -438,6 +463,8 @@ function vLibrary(){
     ${formErr?`<p class="err">${formErr}</p>`:''}
     <button class="btn primary wide" type="submit">Add card</button></form>`;
   if(st.custom.length){h+=`<h2 class="sh">Your cards</h2><div class="list">`;st.custom.forEach(c=>{h+=`<div class="panel" style="gap:6px"><span class="date" style="margin:0">${SN[c.s]} · ${esc(c.ch)}</span><span>${c.q}</span><button class="ghost" style="align-self:flex-start" data-act="del" data-arg="${c.id}">${armed===c.id?'Tap again to delete':'Delete'}</button></div>`});h+='</div>'}
+  h+=syncPanel();
+  h+=voicePanel();
   h+=`<div class="panel"><h2>Daily goal</h2><label class="check"><input type="checkbox" id="goalOn" ${st.goalOn?'checked':''}> Show a daily goal</label>
     <div class="row"><label for="goalN">Cards per day</label><input type="number" id="goalN" min="5" max="200" step="5" value="${st.goal}" style="width:96px"></div></div>
   <div class="panel"><h2>Install on iPhone</h2><ol class="steps"><li>Open this app's link in Safari</li><li>Tap Share, then Add to Home Screen</li><li>Open it from the new icon</li></ol></div>
@@ -458,7 +485,7 @@ function vTimeBody(){
   <div class="panel"><div class="row"><h2>By subject</h2><span style="font-family:var(--display);font-weight:800;font-size:1.3rem">${fmtDur(tot)}</span></div>
   <div class="hbars">${SUBJ.slice().sort((a,b)=>(data[b[0]]||0)-(data[a[0]]||0)).map(([id,n])=>`<div class="hbar"><span>${n}</span><span class="track"><i style="width:${Math.round((data[id]||0)/max*100)}%"></i></span><span>${data[id]?fmtDur(data[id]):'–'}</span></div>`).join('')}</div></div>`;
   const days=[];const d=new Date();d.setDate(d.getDate()-6);
-  for(let i=0;i<7;i++){const t=st.time[dkey(d)]||{};days.push({l:d.toLocaleDateString('en-GB',{weekday:'narrow'}),m:Math.round(sum(t)/60),now:i===6});d.setDate(d.getDate()+1)}
+  for(let i=0;i<7;i++){const t=timeDay(dkey(d));days.push({l:d.toLocaleDateString('en-GB',{weekday:'narrow'}),m:Math.round(sum(t)/60),now:i===6});d.setDate(d.getDate()+1)}
   const dm=Math.max(1,...days.map(x=>x.m));
   h+=`<div class="panel"><h2>Last 7 days</h2><div class="week">${days.map(x=>`<div class="${x.now?'now':''}"><span>${x.m||''}</span><i style="height:${Math.round(x.m/dm*80)}%"></i><span>${x.l}</span></div>`).join('')}</div><p class="src">Minutes per day. Time in sessions, quizzes and Listen counts automatically, up to 3 minutes per card.</p></div>`;
   return h;
@@ -506,6 +533,76 @@ function vPlan(){
   return `<header><p class="date">Calendar and study time</p><h1>Plan</h1></header><div class="seg" role="group" aria-label="View" style="grid-template-columns:1fr 1fr">${[['cal','Calendar'],['time','Study time']].map(([k,n])=>`<button aria-pressed="${st.planSeg===k}" data-act="pseg" data-arg="${k}">${n}</button>`).join('')}</div>`+(st.planSeg==='cal'?vCal():vTimeBody());
 }
 
+/* ---------- Sync (private GitHub gist) ---------- */
+const SYNCF='pocket-dse-sync.json';let syncBusy=false;
+async function gh(path,opt){opt=opt||{};const h={'Authorization':'Bearer '+st.sync.token,'Accept':'application/vnd.github+json'};if(opt.body)h['Content-Type']='application/json';
+  const r=await fetch('https://api.github.com'+path,{method:opt.method||'GET',headers:h,body:opt.body,cache:'no-store'});if(!r.ok)throw new Error(String(r.status));return r.json()}
+function payload(){const devices=Object.assign({},st.remote,{[st.dev]:{log:st.log,time:st.time,at:Date.now()}});
+  return {v:1,srs:st.srs,mc:st.mc,mcT:st.mcT,events:st.events,delEv:st.delEv,custom:st.custom,delCard:st.delCard,resetAt:st.resetAt||0,goal:{on:st.goalOn,n:st.goal,t:st.setT||0},devices}}
+const maxMap=(a,b)=>{const o=Object.assign({},a||{});for(const k in b||{})o[k]=Math.max(o[k]||0,b[k]);return o};
+function mergeList(a,b,del){const m={};(a||[]).concat(b||[]).forEach(x=>{if(!m[x.id]||(x.t||0)>(m[x.id].t||0))m[x.id]=x});return Object.values(m).filter(x=>!(del[x.id]>=(x.t||0)))}
+function merge(r){
+  if(!r||r.v!==1)return;
+  const ra=Math.max(st.resetAt||0,r.resetAt||0);
+  if(ra>(st.resetAt||0)){st.log={};st.resetAt=ra}
+  const srs={};[st.srs,r.srs||{}].forEach(src=>{for(const id in src){const x=src[id];if(ra&&(x.t||0)<=ra)continue;if(!srs[id]||(x.t||0)>(srs[id].t||0))srs[id]=x}});st.srs=srs;
+  const mc={},mcT={};[[st.mc,st.mcT],[r.mc||{},r.mcT||{}]].forEach(([m,T])=>{for(const id in m){const t=T[id]||0;if(ra&&t<=ra)continue;if(!(id in mcT)||t>mcT[id]){mc[id]=m[id];mcT[id]=t}}});st.mc=mc;st.mcT=mcT;
+  st.delEv=maxMap(st.delEv,r.delEv);st.events=mergeList(st.events,r.events,st.delEv);
+  st.delCard=maxMap(st.delCard,r.delCard);st.custom=mergeList(st.custom,r.custom,st.delCard);
+  if(r.goal&&(r.goal.t||0)>(st.setT||0)){st.goalOn=r.goal.on;st.goal=r.goal.n;st.setT=r.goal.t}
+  const rem={};const dv=r.devices||{};for(const d in dv){if(d!==st.dev)rem[d]=dv[d]}st.remote=rem;
+}
+async function syncNow(){
+  if(!st.sync||!st.sync.token||syncBusy)return;
+  if(!navigator.onLine){st.sync.err='Offline. It will sync when you are online.';save(true);return}
+  syncBusy=true;clearTimeout(syncTimer);
+  try{
+    if(!st.sync.gist){const list=await gh('/gists?per_page=100');const g=list.find(x=>x.files&&x.files[SYNCF]);if(g)st.sync.gist=g.id}
+    if(st.sync.gist){
+      const g=await gh('/gists/'+st.sync.gist);const f=g.files&&g.files[SYNCF];
+      if(f){let txt=f.content;if(f.truncated)txt=await (await fetch(f.raw_url,{cache:'no-store'})).text();try{merge(JSON.parse(txt))}catch(e){}}
+      await gh('/gists/'+st.sync.gist,{method:'PATCH',body:JSON.stringify({files:{[SYNCF]:{content:JSON.stringify(payload())}}})});
+    }else{
+      const g=await gh('/gists',{method:'POST',body:JSON.stringify({description:'Pocket DSE sync',public:false,files:{[SYNCF]:{content:JSON.stringify(payload())}}})});st.sync.gist=g.id;
+    }
+    st.sync.last=Date.now();st.sync.err='';
+  }catch(e){
+    if(e.message==='404'&&st.sync.gist){st.sync.gist=null}
+    st.sync.err=(e.message==='401'||e.message==='403')?'GitHub did not accept the token. Make a new one with the gist scope and connect again.':'Could not sync this time. It will try again automatically.';
+  }
+  syncBusy=false;save(true);
+  const a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))render();
+}
+const ago=t=>{if(!t)return 'never';const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+' min ago':Math.round(m/60)+' h ago'};
+function syncPanel(){
+  const S=st.sync;
+  if(S&&S.token)return `<div class="panel"><h2>Sync across devices</h2>
+    <p style="margin:0">Connected. Last synced <b>${ago(S.last)}</b>.</p>${S.err?`<p class="err">${esc(S.err)}</p>`:''}
+    <p class="muted" style="margin:0;font-size:.85rem">Progress, mistakes, study time, calendar and your own cards sync when you open the app and after you study.</p>
+    <div class="row"><button class="btn primary" style="flex:1" data-act="syncnow">${syncBusy?'Syncing…':'Sync now'}</button><button class="ghost" data-act="syncoff">${armed==='syncoff'?'Tap again to disconnect':'Disconnect'}</button></div></div>`;
+  return `<div class="panel"><h2>Sync across devices</h2>
+    <p class="muted" style="margin:0">Keep your iPhone and iPad in step. Progress is saved to a private file in your own GitHub account.</p>
+    <ol class="steps"><li>On GitHub, open Settings → Developer settings → Personal access tokens → Tokens (classic)</li><li>Generate new token (classic). Note: Pocket DSE. Expiration: No expiration. Tick only <b>gist</b></li><li>Copy the token and paste it below. Do the same on your other device</li></ol>
+    <div class="field"><label for="sync-token">GitHub token</label><input type="password" id="sync-token" autocomplete="off" placeholder="ghp_…"></div>
+    ${syncErr?`<p class="err">${esc(syncErr)}</p>`:''}
+    <button class="btn primary wide" data-act="syncon">Connect</button>
+    <p class="src">The token stays on this device only. Don't share it with anyone or paste it anywhere else.</p></div>`;
+}
+let syncErr='';
+function voicePanel(){
+  if(!synth)return '';
+  const E=enVoices(),Z=zhVoices();
+  const opt=(list,cur)=>list.map(v=>`<option value="${esc(v.name)}" ${cur&&cur.name===v.name?'selected':''}>${esc(v.name)} · ${esc(v.lang)}${/premium/i.test(v.name)?' ★★':/enhanced/i.test(v.name)?' ★':''}</option>`).join('');
+  return `<div class="panel"><h2>Read-aloud voices</h2>
+    <div class="field"><label for="v-en">English voice</label><div class="row"><select id="v-en" style="flex:1">${opt(E,voice)}</select><button class="ghost" data-act="vtest" data-arg="en">Test</button></div></div>
+    <div class="field"><label for="v-rate">English speed</label><select id="v-rate">${[[.82,'Slow'],[.92,'Exam pace'],[1,'Normal'],[1.08,'Fast']].map(([r,n])=>`<option value="${r}" ${(st.rateEn||.92)==r?'selected':''}>${n}</option>`).join('')}</select></div>
+    ${Z.length?`<div class="field"><label for="v-zh">Chinese voice</label><div class="row"><select id="v-zh" style="flex:1">${opt(Z,zhVoice)}</select><button class="ghost" data-act="vtest" data-arg="zh">Test</button></div></div>`:''}
+    <p class="src">For a clear British voice like the DSE Listening paper, download one on your iPhone: Settings → Accessibility → Read &amp; Speak (Spoken Content) → Voices → English → UK, then pick a voice marked Enhanced or Premium (e.g. Serena, Kate, Daniel). Close and reopen the app, then choose it here. ★ = Enhanced, ★★ = Premium.</p></div>`;
+}
+document.addEventListener('visibilitychange',()=>{if(st.sync&&st.sync.token)syncNow()});
+window.addEventListener('online',()=>syncNow());
+setInterval(()=>{if(!document.hidden)syncNow()},180000);
+
 /* ---------- render + events ---------- */
 function render(){
   const main=$('#main'),nav=$('#nav');
@@ -518,7 +615,7 @@ function render(){
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const a=b.dataset.act,g=b.dataset.arg;
-  if(a!=='del'&&a!=='reset'&&a!=='evdel')armed=null;
+  if(a!=='del'&&a!=='reset'&&a!=='evdel'&&a!=='syncoff')armed=null;
   switch(a){
     case 'tab':if(tab==='listen'&&g!=='listen')lStop();if(readSpeak){readSpeak=false;lis.tok++;if(synth)synth.cancel()}tab=g;formErr='';if(g==='listen'&&!lis.q.length)lReset();render();$('#main').scrollTop=0;break;
     case 'sub':st.sub=g;save();qz=null;lReset();render();break;
@@ -532,8 +629,13 @@ document.addEventListener('click',e=>{
     case 'end':ses.fin=true;render();break;
     case 'exit':ses=null;tab='today';render();break;
     case 'qstart':qStart();break;
+    case 'vtest':if(synth){synth.cancel();speak(g==='zh'?'近朱者赤，近墨者黑。':'Good morning. This is the listening test. You will hear a conversation between two students about their school project.',g)}break;
+    case 'syncon':{const v=($('#sync-token').value||'').trim();if(!v){syncErr='Paste your token first.';render();break}syncErr='';st.sync={token:v};save(true);render();syncNow();break}
+    case 'syncnow':syncNow();render();break;
+    case 'syncoff':if(armed==='syncoff'){st.sync=null;armed=null;save(true)}else armed='syncoff';render();break;
     case 'ropen':readId=g;render();$('#main').scrollTop=0;break;
-    case 'rback':if(readSpeak){readSpeak=false;lis.tok++;if(synth)synth.cancel()}readId=null;render();$('#main').scrollTop=0;break;
+    case 'tedplay':tedOn=g;render();break;
+    case 'rback':tedOn=null;if(readSpeak){readSpeak=false;lis.tok++;if(synth)synth.cancel()}readId=null;render();$('#main').scrollTop=0;break;
     case 'rspeak':if(readSpeak){readSpeak=false;lis.tok++;if(synth)synth.cancel();render()}else readAloud();break;
     case 'range':st.range=g;save();render();break;
     case 'pseg':st.planSeg=g;save();render();break;
@@ -542,32 +644,35 @@ document.addEventListener('click',e=>{
     case 'calsel':calSel=g;render();break;
     case 'evedit':editEv=g;evErr='';render();{const f=$('#evForm');if(f)f.scrollIntoView({behavior:'smooth'})}break;
     case 'evcancel':editEv=null;evErr='';render();break;
-    case 'evdel':if(armed===g){st.events=st.events.filter(e=>e.id!==g);if(editEv===g)editEv=null;armed=null;save()}else armed=g;render();break;
+    case 'evdel':if(armed===g){st.events=st.events.filter(e=>e.id!==g);st.delEv[g]=Date.now();if(editEv===g)editEv=null;armed=null;save()}else armed=g;render();break;
     case 'tstart':{const sel=$('#t-s');st.lastT=sel.value;st.timer={sub:sel.value,t:Date.now()};save();render();break}
     case 'tstop':if(st.timer){addTime(st.timer.sub,Math.min((Date.now()-st.timer.t)/1000,8*3600));st.timer=null;save()}render();break;
     case 'qnext':qz.i++;qz.picked=null;if(qz.i<qz.items.length)qz.opts=mkOpts(mcById(qz.items[qz.i]));render();break;
     case 'qclose':qz=null;render();break;
     case 'lplay':lis.on?(lStop(),render()):lPlay();break;
     case 'lprev':case 'lnext':lis.i=(lis.i+(a==='lnext'?1:-1)+lis.q.length)%lis.q.length;lis.ph='q';lis.on?lPlay():render();break;
-    case 'fixc':st.srs[g].lapses=0;save();render();break;
-    case 'fixm':st.mc[g]=0;save();render();break;
+    case 'fixc':st.srs[g].lapses=0;st.srs[g].t=Date.now();save();render();break;
+    case 'fixm':st.mc[g]=0;st.mcT[g]=Date.now();save();render();break;
     case 'open':st.sub=g;save();tab='today';lReset();render();break;
-    case 'del':if(armed===g){st.custom=st.custom.filter(c=>c.id!==g);delete st.srs[g];armed=null;save()}else armed=g;render();break;
-    case 'reset':if(armed==='reset'){st.srs={};st.mc={};st.log={};armed=null;save()}else armed='reset';render();break;
+    case 'del':if(armed===g){st.custom=st.custom.filter(c=>c.id!==g);st.delCard[g]=Date.now();delete st.srs[g];armed=null;save()}else armed=g;render();break;
+    case 'reset':if(armed==='reset'){st.srs={};st.mc={};st.mcT={};st.log={};st.resetAt=Date.now();armed=null;save()}else armed='reset';render();break;
   }
 });
 document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.item'))openDetail=d.open?d.dataset.id:(openDetail===d.dataset.id?null:openDetail)},true);
 document.addEventListener('change',e=>{
   const t=e.target;
   if(t.id==='gap'){st.gap=+t.value;save()}
-  if(t.id==='goalOn'){st.goalOn=t.checked;save()}
-  if(t.id==='goalN'){const v=Math.round(+t.value);if(v>=1){st.goal=v;save()}}
+  if(t.id==='v-en'){st.voiceEn=t.value;pickVoice();save(true)}
+  if(t.id==='v-zh'){st.voiceZh=t.value;pickVoice();save(true)}
+  if(t.id==='v-rate'){st.rateEn=+t.value;save(true)}
+  if(t.id==='goalOn'){st.goalOn=t.checked;st.setT=Date.now();save()}
+  if(t.id==='goalN'){const v=Math.round(+t.value);if(v>=1){st.goal=v;st.setT=Date.now();save()}}
 });
 document.addEventListener('submit',e=>{
   if(e.target.id==='evForm'){e.preventDefault();
     const rep=$('#e-rep').value,date=$('#e-date').value;
     if(rep===''&&!date){evErr='Choose a date, or pick a day it repeats on.';render();return}
-    const ev={id:editEv||('e'+Date.now()),type:$('#e-type').value,s:$('#e-s').value,title:$('#e-title').value.trim(),weekly:rep===''?'':+rep,date:rep===''?date:'',time:$('#e-time').value,note:$('#e-note').value.trim()};
+    const ev={id:editEv||('e'+Date.now()),type:$('#e-type').value,s:$('#e-s').value,title:$('#e-title').value.trim(),weekly:rep===''?'':+rep,date:rep===''?date:'',time:$('#e-time').value,note:$('#e-note').value.trim(),t:Date.now()};
     if(editEv)st.events=st.events.map(x=>x.id===editEv?ev:x);else st.events.push(ev);
     if(ev.date){calSel=ev.date;const d=parseD(ev.date);calM=new Date(d.getFullYear(),d.getMonth(),1)}
     editEv=null;evErr='';save();render();return}
@@ -575,10 +680,11 @@ document.addEventListener('submit',e=>{
   const q=$('#f-q').value.trim(),a=$('#f-a').value.trim();
   if(!q||!a){formErr='Enter both a question and an answer.';render();return}
   const br=s=>esc(s).replace(/\n/g,'<br>');
-  st.custom.push({id:'u'+Date.now(),s:$('#f-s').value,ch:$('#f-ch').value.trim()||'My cards',q:br(q),a:br(a),marks:$('#f-m').value.split('\n').map(x=>x.trim()).filter(Boolean).map(esc),miss:[],why:'',mine:true});
+  st.custom.push({id:'u'+Date.now(),s:$('#f-s').value,ch:$('#f-ch').value.trim()||'My cards',q:br(q),a:br(a),marks:$('#f-m').value.split('\n').map(x=>x.trim()).filter(Boolean).map(esc),miss:[],why:'',mine:true,t:Date.now()});
   formErr='';save();render();
 });
 lReset();render();
+setTimeout(()=>syncNow(),800);
 })();
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});</script>
