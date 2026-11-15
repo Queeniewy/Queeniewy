@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pocket DSE</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pocket DSE">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box}body{margin:0}[hidden]{display:none!important}</style>
+</head><body>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: one-screen phone app. Scrolling main area, text tab bar at the bottom. Highlighter look: black ink, magenta, yellow marker. */
+:root{
+  --bg:#FAFAF7; --card:#FFFFFF; --ink:#111111; --muted:#5F5F5A; --soft:#E6E5DF; --edge:#111111;
+  --pink:#E8187C; --pink-soft:#FDE3EF; --hl:#FFE94D; --hl-ink:#111111;
+  --go-bg:#111111; --go-fg:#FFE94D; --ok:#127A45; --ok-soft:#DDF3E6;
+  --display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --body:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E0E0F; --card:#18181A; --ink:#F3F3F1; --muted:#A3A39D; --soft:#2C2C2F; --edge:#55555B;
+  --pink:#FF4FA0; --pink-soft:#3A1527; --hl:#FFE94D; --hl-ink:#111111;
+  --go-bg:#FFE94D; --go-fg:#111111; --ok:#4CD38A; --ok-soft:#14301F; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E0E0F; --card:#18181A; --ink:#F3F3F1; --muted:#A3A39D; --soft:#2C2C2F; --edge:#55555B;
+  --pink:#FF4FA0; --pink-soft:#3A1527; --hl:#FFE94D; --hl-ink:#111111;
+  --go-bg:#FFE94D; --go-fg:#111111; --ok:#4CD38A; --ok-soft:#14301F; color-scheme:dark}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+*{box-sizing:border-box}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.app{height:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column}
+main{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:16px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 24px}
+[hidden]{display:none!important}
+main>*{flex-shrink:0}
+nav{display:grid;grid-template-columns:repeat(6,1fr);border-top:2px solid var(--edge);background:var(--card);
+  padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}
+nav button{border:0;background:none;padding:12px 0 10px;font-family:var(--display);font-weight:600;font-size:.74rem;color:var(--muted);position:relative}
+nav button[aria-current="page"]{color:var(--ink)}
+nav button[aria-current="page"]::before{content:"";position:absolute;left:22%;right:22%;top:-2px;height:4px;background:var(--pink)}
+h1{font-family:var(--display);font-weight:800;font-size:2rem;line-height:1.1;margin:0;letter-spacing:-.02em}
+.date{margin:0 0 2px;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--pink);font-weight:600}
+.sh{font-family:var(--display);font-weight:800;font-size:1.05rem;margin:4px 0 -4px}
+.muted{color:var(--muted)}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-inline:-2px;padding:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1.5px solid var(--soft);background:var(--card);border-radius:999px;padding:6px 14px;font-size:.85rem;font-weight:500}
+.chip[aria-pressed="true"]{border-color:var(--edge);background:var(--ink);color:var(--bg)}
+.goal{background:var(--card);border:2px solid var(--edge);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.goal-row{display:flex;justify-content:space-between;gap:8px;font-size:.9rem;font-variant-numeric:tabular-nums}
+.goal-row b{font-family:var(--display);font-size:1.4rem}
+.bar{height:10px;background:var(--soft);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--pink);border-radius:999px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stats>*{text-align:left;font:inherit;color:inherit;background:var(--card);border:1.5px solid var(--soft);border-radius:12px;padding:12px;display:flex;flex-direction:column}
+.statbtn{cursor:pointer}
+.stats b{font-family:var(--display);font-weight:800;font-size:1.6rem;font-variant-numeric:tabular-nums;line-height:1.1}
+.stats span{font-size:.8rem;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{border:2px solid var(--edge);background:var(--card);border-radius:14px;padding:16px;text-align:left;display:flex;align-items:baseline;gap:6px}
+.tile b{font-family:var(--display);font-weight:800;font-size:2rem;line-height:1}
+.tile:active,.btn:active,.opt:active{transform:translateY(1px)}
+.btn{border:0;border-radius:14px;padding:16px;font-family:var(--display);font-weight:600;font-size:1.05rem}
+.wide{width:100%}
+.primary{background:var(--pink);color:#fff}
+.outline{background:var(--card);border:2px solid var(--edge)}
+.again{background:var(--pink-soft);color:var(--pink)}
+.good{background:var(--go-bg);color:var(--go-fg)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:var(--card);border:2px solid var(--edge);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:14px}
+.eyebrow{display:flex;justify-content:space-between;gap:8px;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--pink)}
+.eyebrow span+span{color:var(--muted)}
+.q{font-family:var(--body);font-weight:600;font-size:1.3rem;line-height:1.45;margin:0;text-wrap:balance}
+.card.open .q{font-size:1rem;color:var(--muted);font-weight:500}
+.ans{font-size:1.15rem;line-height:1.6}
+.ans b,.hl{background:linear-gradient(transparent 50%,var(--hl) 50%);color:inherit;font-weight:600;padding:0 1px}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .ans b{background:none;color:var(--hl)}}
+:root[data-theme="dark"] .ans b{background:none;color:var(--hl)}
+.f{font-family:var(--mono);font-size:.9em;white-space:nowrap}
+.ans .f{white-space:normal}
+.sec{border-top:1.5px dashed var(--soft);padding-top:12px;display:flex;flex-direction:column;gap:6px}
+.sec h3{margin:0;font-family:var(--display);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase}
+.sec p{margin:0}
+.marks,.miss{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.marks li{display:flex;gap:10px;align-items:flex-start}
+.mk{flex:none;background:var(--hl);color:var(--hl-ink);font-family:var(--mono);font-size:.75rem;border-radius:4px;padding:2px 6px;margin-top:2px}
+.miss li{padding-left:18px;position:relative}
+.miss li::before{content:"";position:absolute;left:2px;top:.6em;width:9px;height:9px;border-radius:2px;background:var(--pink)}
+.src{margin:0;font-size:.78rem;color:var(--muted)}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{text-align:left;border:1.5px solid var(--soft);background:var(--bg);border-radius:12px;padding:14px 16px;font-size:1.02rem}
+.opt.right{border-color:var(--ok);background:var(--ok-soft);color:var(--ok);font-weight:600}
+.opt.wrong{border-color:var(--pink);background:var(--pink-soft);color:var(--pink)}
+.ses-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ghost{border:1.5px solid var(--soft);background:var(--card);border-radius:10px;padding:8px 14px;font-weight:600}
+.timer{font-family:var(--mono);font-size:1.15rem;font-variant-numeric:tabular-nums}
+.tag{font-size:.75rem;background:var(--hl);color:var(--hl-ink);border-radius:4px;padding:2px 8px;font-weight:600}
+.empty{background:var(--card);border:2px dashed var(--soft);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:6px}
+.empty h2{margin:0;font-family:var(--display);font-size:1.15rem}
+.empty p{margin:0;color:var(--muted)}
+.sum{display:flex;flex-direction:column;gap:14px;margin:auto 0}
+.big{font-family:var(--display);font-weight:800;font-size:3rem;line-height:1;font-variant-numeric:tabular-nums}
+.list{display:flex;flex-direction:column;gap:10px}
+details.item{background:var(--card);border:1.5px solid var(--soft);border-radius:12px;padding:14px 16px}
+details.item summary{cursor:pointer;font-weight:600;list-style:none;display:flex;flex-direction:column;gap:4px}
+details.item summary::-webkit-details-marker{display:none}
+details.item summary small{font-weight:500;color:var(--pink);font-size:.75rem;letter-spacing:.06em;text-transform:uppercase}
+details.item[open]{border-color:var(--edge)}
+details.item .inner{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.subj{background:var(--card);border:1.5px solid var(--soft);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;text-align:left;width:100%}
+.subj b{font-family:var(--display);font-size:1.05rem}
+.panel{background:var(--card);border:1.5px solid var(--soft);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.panel h2{margin:0;font-family:var(--display);font-size:1.05rem}
+label{font-size:.85rem;font-weight:600}
+input[type=text],input[type=number],textarea,select{width:100%;border:1.5px solid var(--soft);background:var(--bg);border-radius:10px;padding:10px 12px}
+textarea{min-height:76px;resize:vertical}
+.field{display:flex;flex-direction:column;gap:6px}
+.check{display:flex;align-items:center;gap:10px;font-weight:500}
+.check input{width:22px;height:22px;accent-color:var(--pink)}
+.player{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center}
+.round{width:80px;height:80px;border-radius:50%;border:0;background:var(--pink);color:#fff;font-size:1.6rem;font-family:var(--display);font-weight:800}
+.phase{font-family:var(--display);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+.err{color:var(--pink);font-size:.85rem;margin:0}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--soft);border-radius:12px;padding:4px}
+.seg button{border:0;background:none;border-radius:9px;padding:8px 0;font-weight:600;font-size:.9rem}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--ink)}
+.clock{font-family:var(--mono);font-size:2.6rem;font-variant-numeric:tabular-nums;line-height:1}
+.hbars{display:flex;flex-direction:column;gap:10px}
+.hbar{display:grid;grid-template-columns:78px minmax(0,1fr) 72px;gap:10px;align-items:center;font-size:.88rem}
+.hbar .track{height:12px;background:var(--soft);border-radius:999px;overflow:hidden}
+.hbar .track i{display:block;height:100%;background:var(--pink);border-radius:999px}
+.hbar span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:130px}
+.week div{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;font-size:.75rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.week i{display:block;width:100%;max-width:30px;background:var(--ink);border-radius:5px 5px 2px 2px;min-height:2px}
+.week div.now i{background:var(--pink)}
+.ev{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1.5px dashed var(--soft)}
+.ev:first-child{border-top:0}
+.ev b{display:block;font-weight:600}
+.ev .muted{font-size:.82rem}
+.etag{font-size:.7rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-radius:5px;padding:3px 7px;white-space:nowrap}
+.etag.exam{background:var(--pink);color:#fff}.etag.test{border:1.5px solid var(--pink);color:var(--pink)}
+.etag.tutor{background:var(--hl);color:var(--hl-ink)}.etag.other{background:var(--soft);color:var(--ink)}
+.sm{padding:6px 10px;font-size:.8rem}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal .dow{font-size:.72rem;color:var(--muted);font-weight:600;padding-bottom:4px}
+.cal button{border:1.5px solid transparent;background:none;border-radius:10px;padding:6px 0 4px;display:flex;flex-direction:column;align-items:center;gap:3px;font-variant-numeric:tabular-nums;min-height:44px}
+.cal button.now{font-weight:800;color:var(--pink)}
+.cal button.sel{border-color:var(--edge);background:var(--card)}
+.dots{display:flex;gap:2px;height:6px}.dots i{width:6px;height:6px;border-radius:50%;background:var(--muted)}
+.dots i.exam,.dots i.test{background:var(--pink)}.dots i.tutor{background:var(--hl);outline:1px solid var(--edge)}
+.count{font-family:var(--display);font-weight:800;font-size:1.8rem;line-height:1}
+.note-list{display:flex;flex-direction:column;gap:10px}
+.note-item{background:var(--card);border:1.5px solid var(--soft);border-radius:14px;padding:14px 16px;text-align:left;display:flex;flex-direction:column;gap:4px;width:100%}
+.note-item b{font-family:var(--display);font-size:1.05rem;line-height:1.3}
+.note-item span{font-size:.82rem;color:var(--muted)}
+.prose{font-size:1.06rem;line-height:1.78;max-width:65ch}
+.prose p{margin:0 0 1em}
+.prose h3{font-family:var(--display);font-size:1rem;margin:1.4em 0 .5em}
+.prose mark,.prose .formula{background:linear-gradient(transparent 52%,var(--hl) 52%);color:inherit;padding:0 1px}
+.prose .formula{background:none;font-weight:600;font-family:var(--display)}
+.prose .alt{color:var(--muted);font-size:.86em}
+.prose .lead{color:var(--muted)}
+.prose .zh p{text-indent:2em}
+.prose .ins b{font-weight:600}
+.prose .ins{padding-left:1.4em;margin:0;display:flex;flex-direction:column;gap:.9em}
+.prose .pat{border-top:1.5px dashed var(--soft);padding-top:.6em;margin-top:.6em}
+.prose .pat h3{margin-top:.4em}
+.prose .pat p{margin:0 0 .5em}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .prose mark{background:none;color:var(--hl)}}
+:root[data-theme="dark"] .prose mark{background:none;color:var(--hl)}
+.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+@media (prefers-reduced-motion: no-preference){.bar i{transition:width .4s}.opt,.btn,.tile{transition:background .15s,border-color .15s,transform .08s}}
+</style>
+
+<div class="app">
+  <main id="main" aria-live="polite"></main>
+  <nav id="nav" aria-label="Sections">
+    <button data-act="tab" data-arg="today">Today</button>
+    <button data-act="tab" data-arg="quiz">Quiz</button>
+    <button data-act="tab" data-arg="listen">Listen</button>
+    <button data-act="tab" data-arg="read">Read</button>
+    <button data-act="tab" data-arg="plan">Plan</button>
+    <button data-act="tab" data-arg="library">Library</button>
+  </nav>
+</div>
+
+<script src="cards.js"></script>
+<script>
+(function(){
+const K='pocket-dse-v1', DAY=864e5, IV=[0,1,3,7,14,30,60];
+const SUBJ=[['eng','English'],['math','Maths'],['m1','M1'],['phy','Physics'],['chem','Chemistry'],['bio','Biology'],['chi','Chinese']];
+const SN=Object.fromEntries(SUBJ); SN.all='All subjects';
+const BASE=window.PD_CARDS||[], MCQ=window.PD_MC||[];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>dkey(new Date());
+
+let st={srs:{},mc:{},custom:[],goalOn:true,goal:20,log:{},gap:5,sub:'all',time:{},timer:null,range:'week',events:null,planSeg:'cal'};
+try{const r=localStorage.getItem(K);if(r)st=Object.assign(st,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+if(!st.events){st.events=[
+ {id:'e1',type:'tutor',s:'none',title:'Sunday tutoring',weekly:0,date:'',time:'',note:'Late morning, set the time'},
+ {id:'e2',type:'tutor',s:'eng',title:'English tutoring',weekly:0,date:'',time:'',note:'Afternoon, set the time'},
+ {id:'e3',type:'tutor',s:'none',title:'Element tutoring',weekly:3,date:'',time:'',note:'Early evening, set the time'},
+ {id:'e4',type:'tutor',s:'math',title:'Maths tutoring',weekly:5,date:'',time:'',note:'Early evening, set the time'}];save()}
+
+const cards=()=>BASE.concat(st.custom);
+const byId=id=>cards().find(c=>c.id===id);
+const mcById=id=>MCQ.find(m=>m.id===id);
+const inSub=c=>st.sub==='all'||c.s===st.sub;
+const isNew=c=>!st.srs[c.id];
+const isDue=c=>{const r=st.srs[c.id];return !!r&&r.due<=Date.now()};
+const isMistCard=c=>{const r=st.srs[c.id];return !!r&&r.lapses>0&&r.box<3};
+const mistakes=()=>({c:cards().filter(inSub).filter(isMistCard),m:MCQ.filter(inSub).filter(m=>(st.mc[m.id]||0)>0)});
+const bump=()=>{const k=today();st.log[k]=(st.log[k]||0)+1};
+function grade(c,ok){
+  const r=st.srs[c.id]||{box:0,due:0,lapses:0};
+  if(ok){r.box=Math.min(r.box+1,IV.length-1);r.due=Date.now()+IV[r.box]*DAY-3600e3}
+  else{r.box=0;r.lapses++;r.due=Date.now()+10*60e3}
+  st.srs[c.id]=r;bump();save();
+}
+function markMc(id,ok){st.mc[id]=ok?0:(st.mc[id]||0)+1;bump();save()}
+function addTime(sub,secs){if(!sub||!(secs>=1))return;const k=today();const d=st.time[k]||(st.time[k]={});d[sub]=Math.round((d[sub]||0)+secs);save()}
+let clk=null,tracked=false;
+function flush(){if(!clk)return;addTime(clk.sub,Math.min((Date.now()-clk.t)/1000,clk.cap||180));clk=null}
+function track(key,sub,cap){tracked=true;if(clk&&clk.key===key)return;flush();clk={key,sub,t:Date.now(),cap}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();else render()});
+const fmtDur=s=>{const m=Math.round(s/60);if(m<60)return m+' min';return Math.floor(m/60)+' h '+(m%60?m%60+' min':'')};
+function timeIn(days){const out={};const d=new Date();for(let i=0;i<days;i++){const t=st.time[dkey(d)]||{};for(const k in t)out[k]=(out[k]||0)+t[k];d.setDate(d.getDate()-1)}return out}
+function timeAll(){const out={};for(const day in st.time)for(const k in st.time[day])out[k]=(out[k]||0)+st.time[day][k];return out}
+const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
+function streak(){let n=0,d=new Date();if(!st.log[dkey(d)])d.setDate(d.getDate()-1);while(st.log[dkey(d)]){n++;d.setDate(d.getDate()-1)}return n}
+
+let tab='today',ses=null,qz=null,armed=null,openDetail=null,formErr='';
+
+/* ---------- shared pieces ---------- */
+function chips(){
+  return `<div class="chips" role="group" aria-label="Subject">${[['all','All']].concat(SUBJ).map(([id,n])=>`<button class="chip" aria-pressed="${st.sub===id}" data-act="sub" data-arg="${id}">${n}</button>`).join('')}</div>`;
+}
+function empty(what){
+  const name=st.sub==='all'?'':SN[st.sub]+' ';
+  return `<div class="empty"><h2>No ${name}${what} yet</h2><p>Send your notes or past papers to Claude and they'll be turned into cards. You can also add your own cards in Library.</p></div>`;
+}
+function cardHTML(c,open){
+  let h=`<article class="card ${open?'open':''}"><div class="eyebrow"><span>${SN[c.s]} · ${esc(c.ch)}</span>${c.mine?'<span>Your card</span>':''}</div><h2 class="q">${c.q}</h2>`;
+  if(open){
+    h+=`<div class="ans">${c.a}</div>`;
+    if(c.marks&&c.marks.length)h+=`<div class="sec"><h3>Marking points</h3><ul class="marks">${c.marks.map(x=>`<li><span class="mk">1</span><span>${x}</span></li>`).join('')}</ul></div>`;
+    if(c.miss&&c.miss.length)h+=`<div class="sec"><h3>Common mistakes</h3><ul class="miss">${c.miss.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+    if(c.why)h+=`<div class="sec"><h3>Why</h3><p>${c.why}</p></div>`;
+    h+=`<p class="src">${c.mine?'Added by you':(c.src?'Source: '+esc(c.src):'From your class notes. Not yet checked against an HKEAA marking scheme.')}</p>`;
+  }
+  return h+'</article>';
+}
+function mcHTML(q,picked,opts){
+  return `<article class="card"><div class="eyebrow"><span>${SN[q.s]} · ${esc(q.ch)}</span><span>Multiple choice</span></div><h2 class="q">${q.q}</h2>
+  <div class="opts">${opts.map((o,j)=>{let c='';if(picked!=null){if(o.ok)c='right';else if(j===picked)c='wrong'}return `<button class="opt ${c}" data-act="pick" data-arg="${j}" ${picked!=null?'disabled':''}>${o.t}</button>`}).join('')}</div>
+  ${picked!=null?`<div class="sec"><h3>${opts[picked].ok?'Correct':'Not quite'}</h3><p>${q.why}</p></div>`:''}</article>`;
+}
+const mkOpts=q=>shuffle(q.o.map((t,j)=>({t,ok:j===0})));
+
+/* ---------- Today ---------- */
+function vToday(){
+  const cs=cards().filter(inSub),due=cs.filter(isDue).length,nw=cs.filter(isNew).length,m=mistakes(),mk=m.c.length+m.m.length;
+  const done=st.log[today()]||0,sk=streak();
+  const ds=new Date().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+  let h=`<header><p class="date">${ds}</p><h1>Today</h1></header>`;
+  if(st.goalOn)h+=`<section class="goal" aria-label="Daily goal"><div class="goal-row"><span><b>${done}</b> / ${st.goal} cards</span><span class="muted">${sk?sk+'-day streak':'Start your streak today'}</span></div><div class="bar"><i style="width:${Math.min(100,Math.round(done/st.goal*100))}%"></i></div><span class="muted" style="font-size:.85rem">Studied today: ${fmtDur(sum(timeIn(1)))}</span></section>`;
+  {const te=occOn(new Date()),ex=nextExams().filter(x=>x.n<=30);
+   if(te.length||ex.length){h+=`<section class="panel" style="gap:4px"><div class="row"><h2>Coming up</h2><button class="ghost sm" data-act="gocal">Calendar</button></div>${te.map(e=>evRow(e,false)).join('')}${ex.length?`<p style="margin:6px 0 0">${ex.slice(0,2).map(x=>`<span class="hl">${evName(x.e)}</span> ${x.n===0?'today':'in '+x.n+' day'+(x.n>1?'s':'')}`).join(' · ')}</p>`:''}</section>`}}
+  h+=chips();
+  if(!cs.length)return h+empty('cards');
+  h+=`<div class="stats"><div><b>${due}</b><span>Due now</span></div><div><b>${nw}</b><span>New</span></div><button class="statbtn" data-act="tab" data-arg="mistakes"><b>${mk}</b><span>Mistakes ›</span></button></div>
+  <h2 class="sh">Start a session</h2>
+  <div class="grid2">${[5,15,30,60].map(n=>`<button class="tile" data-act="start" data-arg="${n}"><b>${n}</b><span>min</span></button>`).join('')}</div>`;
+  if(mk)h+=`<button class="btn outline wide" data-act="mist">Practise ${mk} mistake${mk>1?'s':''}</button>`;
+  return h;
+}
+
+/* ---------- Session ---------- */
+function startSession(min,mode){
+  const cs=cards().filter(inSub),ms=MCQ.filter(inSub);let items=[];
+  if(mode==='mist'){const m=mistakes();items=shuffle(m.c.map(c=>({k:'c',id:c.id})).concat(m.m.map(q=>({k:'m',id:q.id}))))}
+  else{
+    const nl={5:4,15:8,30:15,60:25}[min];
+    const list=shuffle(cs.filter(isDue)).concat(cs.filter(isNew).slice(0,nl));
+    const mq=shuffle(ms);let mi=0;
+    list.forEach((c,i)=>{items.push({k:'c',id:c.id});if((i+1)%4===0&&mi<mq.length)items.push({k:'m',id:mq[mi++].id})});
+    if(!items.length)items=shuffle(cs).map(c=>({k:'c',id:c.id}));
+  }
+  if(!items.length)return;
+  ses={mode,min,end:mode==='mist'?Infinity:Date.now()+min*60e3,items,i:0,flip:false,picked:null,opts:null,done:0,good:0,again:0,extraAt:-1,fin:false};
+  render();
+}
+function advance(){
+  ses.i++;ses.flip=false;ses.picked=null;ses.opts=null;ses.done++;
+  if(Date.now()>=ses.end){ses.fin=true;return render()}
+  if(ses.i>=ses.items.length){
+    if(ses.mode!=='mist'&&ses.extraAt<0){const ex=shuffle(cards().filter(inSub)).map(c=>({k:'c',id:c.id}));ses.extraAt=ses.items.length;ses.items=ses.items.concat(ex)}
+    if(ses.i>=ses.items.length)ses.fin=true;
+  }
+  render();
+}
+const fmt=ms=>{if(!isFinite(ms))return 'Mistakes';ms=Math.max(0,ms);const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function vSession(){
+  if(ses.fin)return `<div class="sum"><p class="date">Session done</p><div class="big">${ses.done}</div><p class="muted" style="margin:0">items reviewed · ${ses.good} got it · ${ses.again} again</p><button class="btn primary wide" data-act="exit">Back to Today</button></div>`;
+  const it=ses.items[ses.i];
+  let h=`<div class="ses-head"><button class="ghost" data-act="end">End</button>${ses.extraAt>=0&&ses.i>=ses.extraAt?'<span class="tag">Extra practice</span>':''}<span class="timer" id="timer">${fmt(ses.end-Date.now())}</span></div>`;
+  if(it.k==='c'){
+    const c=byId(it.id);if(!c){ses.i++;if(ses.i>=ses.items.length)ses.fin=true;return vSession()}
+    track('s'+ses.i,c.s);
+    h+=cardHTML(c,ses.flip);
+    h+=ses.flip?`<div class="duo"><button class="btn again" data-act="again">Again</button><button class="btn good" data-act="good">Got it</button></div>`:`<button class="btn primary wide" data-act="flip">Show answer</button>`;
+  }else{
+    const q=mcById(it.id);if(!q){ses.i++;if(ses.i>=ses.items.length)ses.fin=true;return vSession()}
+    track('s'+ses.i,q.s);
+    if(!ses.opts)ses.opts=mkOpts(q);
+    h+=mcHTML(q,ses.picked,ses.opts);
+    if(ses.picked!=null)h+=`<button class="btn primary wide" data-act="next">Next</button>`;
+  }
+  return h;
+}
+setInterval(()=>{if(ses&&!ses.fin){const t=$('#timer');if(t)t.textContent=fmt(ses.end-Date.now())}},1000);
+
+/* ---------- Quiz ---------- */
+function vQuiz(){
+  let h=`<header><p class="date">Multiple choice</p><h1>Quiz</h1></header>`;
+  if(!qz){
+    const ms=MCQ.filter(inSub);h+=chips();
+    if(!ms.length)return h+empty('quiz questions');
+    return h+`<div class="panel"><h2>${Math.min(10,ms.length)} questions</h2><p class="muted" style="margin:0">Wrong answers go to Mistakes so you can practise them again.</p><button class="btn primary wide" data-act="qstart">Start quiz</button></div>`;
+  }
+  if(qz.i>=qz.items.length)return h+`<div class="sum"><div class="big">${qz.score} / ${qz.items.length}</div><p class="muted" style="margin:0">${qz.score>=qz.items.length*.8?'Strong result.':'Check Mistakes and try again.'}</p><button class="btn primary wide" data-act="qstart">New quiz</button><button class="btn outline wide" data-act="qclose">Done</button></div>`;
+  const q=mcById(qz.items[qz.i]);track('q'+qz.i,q.s);
+  h=`<div class="ses-head"><button class="ghost" data-act="qclose">End</button><span class="timer">${qz.i+1} / ${qz.items.length}</span></div>`+mcHTML(q,qz.picked,qz.opts);
+  if(qz.picked!=null)h+=`<button class="btn primary wide" data-act="qnext">Next</button>`;
+  return h;
+}
+function qStart(){const ids=shuffle(MCQ.filter(inSub)).slice(0,10).map(m=>m.id);if(!ids.length)return;qz={items:ids,i:0,score:0,picked:null,opts:mkOpts(mcById(ids[0]))};render()}
+
+/* ---------- Listen ---------- */
+const synth=('speechSynthesis' in window)?window.speechSynthesis:null;let voice=null,zhVoice=null;
+function pickVoice(){if(!synth)return;const vs=synth.getVoices();voice=vs.find(v=>/en[-_]GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null;zhVoice=vs.find(v=>/zh[-_]HK|yue/i.test(v.lang))||vs.find(v=>/zh[-_]TW/i.test(v.lang))||vs.find(v=>/^zh/i.test(v.lang))||null}
+if(synth){pickVoice();synth.onvoiceschanged=pickVoice}
+const SUB={'₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9','ₙ':'n'};
+const clean=h=>h.replace(/<br>/g,'. ').replace(/<[^>]+>/g,'').replace(/[₀-₉ₙ]/g,d=>SUB[d]).replace(/⁺/g,' plus').replace(/⁻/g,' minus').replace(/→/g,' gives ').replace(/ > /g,' greater than ').replace(/°C/g,' degrees C').replace(/=/g,' double bond ').replace(/conc\./gi,'concentrated');
+const lis={q:[],i:0,ph:'q',on:false,tok:0,lock:null};
+function speak(t){return new Promise(res=>{if(!synth){setTimeout(res,4000);return}const plain=t.replace(/<[^>]+>/g,'');const zh=(plain.match(/[\u4e00-\u9fff]/g)||[]).length>plain.length*0.2;const u=new SpeechSynthesisUtterance(zh?plain.replace(/→/g,'，').replace(/<br>/g,'。'):clean(t));const v=zh?zhVoice:voice;if(v){u.voice=v;u.lang=v.lang}else u.lang=zh?'zh-HK':'en-GB';u.rate=.95;u.onend=res;u.onerror=res;synth.speak(u)})}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function loop(tok){
+  while(lis.on&&tok===lis.tok&&lis.q.length){
+    const c=byId(lis.q[lis.i]);
+    lis.ph='q';render();await speak(c.q);if(tok!==lis.tok)return;
+    await wait(st.gap*1000);if(tok!==lis.tok)return;
+    lis.ph='a';render();await speak(c.a.replace(/<br>/g,'。 ')+(c.marks&&c.marks.length?'. Marking points: '+c.marks.join('. '):''));if(tok!==lis.tok)return;
+    await wait(1800);if(tok!==lis.tok)return;
+    lis.i=(lis.i+1)%lis.q.length;
+  }
+}
+async function lPlay(){if(!lis.q.length)return;lis.on=true;lis.tok++;if(synth)synth.cancel();render();try{if(navigator.wakeLock&&!lis.lock)lis.lock=await navigator.wakeLock.request('screen')}catch(e){}loop(lis.tok)}
+function lStop(){lis.on=false;lis.tok++;if(synth)synth.cancel();try{lis.lock&&lis.lock.release()}catch(e){}lis.lock=null}
+function lReset(){lStop();lis.q=shuffle(cards().filter(inSub)).map(c=>c.id);lis.i=0;lis.ph='q'}
+function vListen(){
+  let h=`<header><p class="date">Hands-free</p><h1>Listen</h1></header>`+chips();
+  if(!lis.q.length)return h+empty('cards');
+  const c=byId(lis.q[lis.i]);if(!c){lReset();return vListen()}
+  if(lis.on)track('l'+lis.tok+'-'+lis.i,c.s);
+  h+=`<article class="card"><div class="eyebrow"><span>${SN[c.s]} · ${esc(c.ch)}</span><span>${lis.i+1} / ${lis.q.length}</span></div>
+    <p class="phase" style="margin:0;color:${lis.ph==='q'?'var(--pink)':'var(--ok)'}">${lis.ph==='q'?'Question: answer it out loud':'Answer'}</p>
+    <div class="${lis.ph==='q'?'q':'ans'}">${lis.ph==='q'?c.q:c.a}</div></article>
+  <div class="player"><button class="btn outline" data-act="lprev">Back</button><button class="round" data-act="lplay" aria-label="${lis.on?'Pause':'Play'}">${lis.on?'II':'▶'}</button><button class="btn outline" data-act="lnext">Skip</button></div>
+  <div class="row"><label for="gap">Pause before the answer</label><select id="gap" style="width:auto">${[3,5,8,12].map(s=>`<option value="${s}" ${s===st.gap?'selected':''}>${s} s</option>`).join('')}</select></div>
+  <p class="src">${synth?'Use earphones. For a clearer voice, download an English voice in iPhone Settings → Accessibility → Spoken Content → Voices.':'This device can\'t read aloud, so cards will turn by themselves instead.'}</p>`;
+  return h;
+}
+
+/* ---------- Read ---------- */
+const NOTES=window.PD_NOTES||[];let readId=null,readSpeak=false;
+function vRead(){
+  if(readId){
+    const n=NOTES.find(x=>x.id===readId);
+    if(n){track('r'+n.id,n.s,1200);
+      return `<div class="ses-head"><button class="ghost" data-act="rback">‹ All notes</button><button class="ghost" data-act="rspeak">${readSpeak?'Stop':'Read aloud'}</button></div>
+      <header><p class="date">${SN[n.s]} · ${esc(n.kind)}</p><h1 style="font-size:1.6rem">${esc(n.title)}</h1><p class="src" style="margin-top:6px">${esc(n.src||'')}</p></header>
+      <article class="prose">${n.html}</article>`}
+    readId=null;
+  }
+  let h=`<header><p class="date">Notes to read</p><h1>Read</h1></header>`+chips();
+  const list=NOTES.filter(inSub);
+  if(!list.length)return h+empty('reading notes');
+  return h+`<div class="note-list">${list.map(n=>`<button class="note-item" data-act="ropen" data-arg="${n.id}"><span>${SN[n.s]} · ${esc(n.kind)}</span><b>${esc(n.title)}</b><span>${esc(n.src||'')}</span></button>`).join('')}</div>`;
+}
+async function readAloud(){
+  const n=NOTES.find(x=>x.id===readId);if(!n||!synth)return;
+  const tmp=document.createElement('div');tmp.innerHTML=n.html;tmp.querySelectorAll('.alt').forEach(x=>x.remove());
+  const parts=[...tmp.querySelectorAll('p,li,h3')].map(x=>x.textContent.trim()).filter(Boolean);
+  readSpeak=true;render();const tok=++lis.tok;
+  for(const p of parts){if(!readSpeak||tok!==lis.tok)break;await speak(p)}
+  if(tok===lis.tok){readSpeak=false;render()}
+}
+
+/* ---------- Mistakes ---------- */
+function vMistakes(){
+  const m=mistakes(),n=m.c.length+m.m.length;
+  let h=`<header><p class="date">Things to fix</p><h1>Mistakes</h1></header>`+chips();
+  if(!n)return h+`<div class="empty"><h2>Nothing to fix</h2><p>Cards you mark "Again" and quiz questions you get wrong will show up here.</p></div>`;
+  h+=`<button class="btn primary wide" data-act="mist">Practise all ${n}</button><div class="list">`;
+  m.c.forEach(c=>{h+=`<details class="item" ${openDetail===c.id?'open':''} data-id="${c.id}"><summary><small>${SN[c.s]} · Again ×${st.srs[c.id].lapses}</small>${c.q}</summary><div class="inner"><div class="ans">${c.a}</div>${c.marks&&c.marks.length?`<ul class="marks">${c.marks.map(x=>`<li><span class="mk">1</span><span>${x}</span></li>`).join('')}</ul>`:''}<button class="ghost" data-act="fixc" data-arg="${c.id}">Mark as fixed</button></div></details>`});
+  m.m.forEach(q=>{h+=`<details class="item" ${openDetail===q.id?'open':''} data-id="${q.id}"><summary><small>${SN[q.s]} · Quiz · wrong ×${st.mc[q.id]}</small>${q.q}</summary><div class="inner"><p style="margin:0">Answer: <span class="hl">${q.o[0]}</span></p><p class="muted" style="margin:0">${q.why}</p><button class="ghost" data-act="fixm" data-arg="${q.id}">Mark as fixed</button></div></details>`});
+  return h+'</div>';
+}
+
+/* ---------- Library ---------- */
+function vLibrary(){
+  let h=`<header><p class="date">Cards and settings</p><h1>Library</h1></header><div class="list">`;
+  SUBJ.forEach(([id,n])=>{
+    const cs=cards().filter(c=>c.s===id),learned=cs.filter(c=>st.srs[c.id]&&st.srs[c.id].box>=2).length,p=cs.length?Math.round(learned/cs.length*100):0;
+    h+=`<button class="subj" data-act="open" data-arg="${id}"><span class="row" style="width:100%"><b>${n}</b><span class="muted" style="font-size:.85rem">${cs.length?learned+' / '+cs.length+' learned':'No cards yet'}</span></span><span class="bar" style="width:100%"><i style="width:${p}%"></i></span></button>`;
+  });
+  h+=`</div><form class="panel" id="addForm" novalidate><h2>Add a card</h2>
+    <div class="field"><label for="f-s">Subject</label><select id="f-s">${SUBJ.map(([id,n])=>`<option value="${id}">${n}</option>`).join('')}</select></div>
+    <div class="field"><label for="f-ch">Chapter or topic</label><input type="text" id="f-ch" placeholder="Ch.44 Alcohols"></div>
+    <div class="field"><label for="f-q">Question</label><textarea id="f-q" placeholder="Why is conc. H₂SO₄ used in dehydration?"></textarea></div>
+    <div class="field"><label for="f-a">Answer</label><textarea id="f-a" placeholder="It acts as a dehydrating agent"></textarea></div>
+    <div class="field"><label for="f-m">Marking points, one per line (optional)</label><textarea id="f-m" placeholder="Dehydrating agent"></textarea></div>
+    ${formErr?`<p class="err">${formErr}</p>`:''}
+    <button class="btn primary wide" type="submit">Add card</button></form>`;
+  if(st.custom.length){h+=`<h2 class="sh">Your cards</h2><div class="list">`;st.custom.forEach(c=>{h+=`<div class="panel" style="gap:6px"><span class="date" style="margin:0">${SN[c.s]} · ${esc(c.ch)}</span><span>${c.q}</span><button class="ghost" style="align-self:flex-start" data-act="del" data-arg="${c.id}">${armed===c.id?'Tap again to delete':'Delete'}</button></div>`});h+='</div>'}
+  h+=`<div class="panel"><h2>Daily goal</h2><label class="check"><input type="checkbox" id="goalOn" ${st.goalOn?'checked':''}> Show a daily goal</label>
+    <div class="row"><label for="goalN">Cards per day</label><input type="number" id="goalN" min="5" max="200" step="5" value="${st.goal}" style="width:96px"></div></div>
+  <div class="panel"><h2>Install on iPhone</h2><ol class="steps"><li>Open this app's link in Safari</li><li>Tap Share, then Add to Home Screen</li><li>Open it from the new icon</li></ol></div>
+  <div class="panel"><h2>Progress</h2><p class="muted" style="margin:0">Card set updated ${esc(window.PD_VERSION||'')} · ${cards().length} cards · ${MCQ.length} quiz questions</p><button class="ghost" style="align-self:flex-start" data-act="reset">${armed==='reset'?'Tap again to reset all progress':'Reset progress'}</button></div>`;
+  return h;
+}
+
+/* ---------- Time ---------- */
+function vTimeBody(){
+  let h='';
+  const run=st.timer;
+  h+=`<div class="panel"><h2>Study timer</h2><p class="muted" style="margin:0">For studying away from the app: textbooks, past papers, homework.</p>
+    <div class="field"><label for="t-s">Subject</label><select id="t-s" ${run?'disabled':''}>${SUBJ.map(([id,n])=>`<option value="${id}" ${(run?run.sub:st.lastT||'chem')===id?'selected':''}>${n}</option>`).join('')}</select></div>
+    <div class="row"><span class="clock" id="tclock">${fmtClock(run?Date.now()-run.t:0)}</span><button class="btn ${run?'good':'primary'}" data-act="${run?'tstop':'tstart'}" style="min-width:110px">${run?'Stop':'Start'}</button></div></div>`;
+  const R={day:['Today',timeIn(1)],week:['7 days',timeIn(7)],all:['All time',timeAll()]}[st.range];
+  const data=R[1],tot=sum(data),max=Math.max(1,...Object.values(data));
+  h+=`<div class="seg" role="group" aria-label="Range">${[['day','Today'],['week','7 days'],['all','All time']].map(([k,n])=>`<button aria-pressed="${st.range===k}" data-act="range" data-arg="${k}">${n}</button>`).join('')}</div>
+  <div class="panel"><div class="row"><h2>By subject</h2><span style="font-family:var(--display);font-weight:800;font-size:1.3rem">${fmtDur(tot)}</span></div>
+  <div class="hbars">${SUBJ.slice().sort((a,b)=>(data[b[0]]||0)-(data[a[0]]||0)).map(([id,n])=>`<div class="hbar"><span>${n}</span><span class="track"><i style="width:${Math.round((data[id]||0)/max*100)}%"></i></span><span>${data[id]?fmtDur(data[id]):'–'}</span></div>`).join('')}</div></div>`;
+  const days=[];const d=new Date();d.setDate(d.getDate()-6);
+  for(let i=0;i<7;i++){const t=st.time[dkey(d)]||{};days.push({l:d.toLocaleDateString('en-GB',{weekday:'narrow'}),m:Math.round(sum(t)/60),now:i===6});d.setDate(d.getDate()+1)}
+  const dm=Math.max(1,...days.map(x=>x.m));
+  h+=`<div class="panel"><h2>Last 7 days</h2><div class="week">${days.map(x=>`<div class="${x.now?'now':''}"><span>${x.m||''}</span><i style="height:${Math.round(x.m/dm*80)}%"></i><span>${x.l}</span></div>`).join('')}</div><p class="src">Minutes per day. Time in sessions, quizzes and Listen counts automatically, up to 3 minutes per card.</p></div>`;
+  return h;
+}
+const fmtClock=ms=>{const s=Math.floor(ms/1000);const hh=Math.floor(s/3600),mm=Math.floor(s%3600/60),ss=s%60;return (hh?hh+':'+String(mm).padStart(2,'0'):mm)+':'+String(ss).padStart(2,'0')};
+setInterval(()=>{if(st.timer){const t=$('#tclock');if(t)t.textContent=fmtClock(Date.now()-st.timer.t)}},1000);
+
+/* ---------- Calendar ---------- */
+const ETYPE={exam:'Exam',test:'Test',tutor:'Tutoring',other:'Other'};
+const WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+let calM=new Date();calM.setDate(1);let calSel=today(),editEv=null,evErr='';
+function occOn(d){const k=dkey(d),w=d.getDay();return st.events.filter(e=>(e.weekly!==''&&e.weekly!=null)?+e.weekly===w:e.date===k).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'))}
+const evName=e=>e.title?esc(e.title):((e.s&&e.s!=='none'?SN[e.s]+' ':'')+ETYPE[e.type].toLowerCase());
+const fmtT=t=>{if(!t)return '';let [h,m]=t.split(':').map(Number);const ap=h>=12?'pm':'am';h=h%12||12;return h+':'+String(m).padStart(2,'0')+' '+ap};
+const parseD=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const dayLabel=d=>{const t=new Date();t.setHours(0,0,0,0);const x=new Date(d);x.setHours(0,0,0,0);const n=Math.round((x-t)/DAY);return n===0?'Today':n===1?'Tomorrow':x.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
+function evRow(e,del){
+  const meta=[fmtT(e.time),(e.weekly!==''&&e.weekly!=null)?'Every '+WD[+e.weekly]:'',e.note?esc(e.note):''].filter(Boolean).join(' · ');
+  return `<div class="ev"><span class="etag ${e.type}">${ETYPE[e.type]}</span><div><b>${evName(e)}</b>${meta?`<span class="muted">${meta}</span>`:''}</div>${del?`<span style="display:flex;gap:6px"><button class="ghost sm" data-act="evedit" data-arg="${e.id}">Edit</button><button class="ghost sm" data-act="evdel" data-arg="${e.id}">${armed===e.id?'Delete?':'Delete'}</button></span>`:''}</div>`;
+}
+function nextExams(){const out=[];const t=new Date();t.setHours(0,0,0,0);st.events.filter(e=>(e.type==='exam'||e.type==='test')&&e.date&&!(e.weekly!==''&&e.weekly!=null)).forEach(e=>{const n=Math.round((parseD(e.date)-t)/DAY);if(n>=0)out.push({e,n})});return out.sort((a,b)=>a.n-b.n)}
+function vCal(){
+  let h='';
+  const ex=nextExams();
+  if(ex.length){const {e,n}=ex[0];h+=`<div class="goal"><span class="date" style="margin:0">Next exam</span><div class="row"><b style="font-size:1.1rem">${evName(e)}</b><span><span class="count">${n===0?'Today':n}</span>${n===0?'':' day'+(n>1?'s':'')}</span></div><span class="muted" style="font-size:.85rem">${dayLabel(parseD(e.date))}${e.time?' · '+fmtT(e.time):''}</span></div>`}
+  const y=calM.getFullYear(),mo=calM.getMonth(),pad=(new Date(y,mo,1).getDay()+6)%7,dim=new Date(y,mo+1,0).getDate(),tk=today();
+  h+=`<div class="panel"><div class="row"><button class="ghost sm" data-act="calm" data-arg="-1" aria-label="Previous month">‹</button><h2>${calM.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</h2><button class="ghost sm" data-act="calm" data-arg="1" aria-label="Next month">›</button></div><div class="cal">${['M','T','W','T','F','S','S'].map(x=>`<span class="dow">${x}</span>`).join('')}${'<span></span>'.repeat(pad)}`;
+  for(let d=1;d<=dim;d++){const dt=new Date(y,mo,d),k=dkey(dt),ev=occOn(dt);h+=`<button class="${k===tk?'now':''} ${k===calSel?'sel':''}" data-act="calsel" data-arg="${k}" aria-label="${dt.toDateString()}">${d}<span class="dots">${ev.slice(0,3).map(e=>`<i class="${e.type}"></i>`).join('')}</span></button>`}
+  const sd=parseD(calSel),se=occOn(sd);
+  h+=`</div></div><div class="panel"><h2>${dayLabel(sd)}</h2><div>${se.length?se.map(e=>evRow(e,true)).join(''):'<p class="muted" style="margin:0">Nothing on this day.</p>'}</div></div>`;
+  const E=editEv?st.events.find(e=>e.id===editEv):null;
+  h+=`<form class="panel" id="evForm" novalidate><h2>${E?'Edit event':'Add an exam, test or class'}</h2>
+    <div class="grid2"><div class="field"><label for="e-type">Type</label><select id="e-type">${Object.entries(ETYPE).map(([k,n])=>`<option value="${k}" ${(E?E.type:'exam')===k?'selected':''}>${n}</option>`).join('')}</select></div>
+    <div class="field"><label for="e-s">Subject</label><select id="e-s"><option value="none">None</option>${SUBJ.map(([id,n])=>`<option value="${id}" ${(E?E.s:'')===id?'selected':''}>${n}</option>`).join('')}</select></div></div>
+    <div class="field"><label for="e-title">Name (optional)</label><input type="text" id="e-title" placeholder="Chem uniform test" value="${E?esc(E.title||''):''}"></div>
+    <div class="field"><label for="e-rep">Repeats</label><select id="e-rep"><option value="">Doesn't repeat</option>${WD.map((n,i)=>`<option value="${i}" ${E&&E.weekly!==''&&E.weekly!=null&&+E.weekly===i?'selected':''}>Every ${n}</option>`).join('')}</select></div>
+    <div class="grid2"><div class="field"><label for="e-date">Date</label><input type="date" id="e-date" value="${E?E.date||'':calSel}"></div>
+    <div class="field"><label for="e-time">Time</label><input type="time" id="e-time" value="${E?E.time||'':''}"></div></div>
+    <div class="field"><label for="e-note">Note (optional)</label><input type="text" id="e-note" placeholder="Paper 1, Ch.40–44" value="${E?esc(E.note||''):''}"></div>
+    ${evErr?`<p class="err">${evErr}</p>`:''}
+    <button class="btn primary wide" type="submit">${E?'Save changes':'Add to calendar'}</button>${E?'<button class="btn outline wide" type="button" data-act="evcancel">Cancel</button>':''}</form>`;
+  return h;
+}
+function vPlan(){
+  return `<header><p class="date">Calendar and study time</p><h1>Plan</h1></header><div class="seg" role="group" aria-label="View" style="grid-template-columns:1fr 1fr">${[['cal','Calendar'],['time','Study time']].map(([k,n])=>`<button aria-pressed="${st.planSeg===k}" data-act="pseg" data-arg="${k}">${n}</button>`).join('')}</div>`+(st.planSeg==='cal'?vCal():vTimeBody());
+}
+
+/* ---------- render + events ---------- */
+function render(){
+  const main=$('#main'),nav=$('#nav');
+  nav.hidden=!!ses||(tab==='quiz'&&!!qz&&qz.i<qz.items.length);
+  nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.dataset.arg===tab?'page':'false'));
+  tracked=false;
+  main.innerHTML=ses?vSession():({today:vToday,quiz:vQuiz,listen:vListen,mistakes:vMistakes,read:vRead,plan:vPlan,library:vLibrary})[tab]();
+  if(!tracked)flush();
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const a=b.dataset.act,g=b.dataset.arg;
+  if(a!=='del'&&a!=='reset'&&a!=='evdel')armed=null;
+  switch(a){
+    case 'tab':if(tab==='listen'&&g!=='listen')lStop();if(readSpeak){readSpeak=false;lis.tok++;if(synth)synth.cancel()}tab=g;formErr='';if(g==='listen'&&!lis.q.length)lReset();render();$('#main').scrollTop=0;break;
+    case 'sub':st.sub=g;save();qz=null;lReset();render();break;
+    case 'start':startSession(+g,'normal');break;
+    case 'mist':startSession(0,'mist');break;
+    case 'flip':ses.flip=true;render();break;
+    case 'again':{const it=ses.items[ses.i];grade(byId(it.id),false);ses.again++;ses.items.splice(Math.min(ses.i+4,ses.items.length),0,{k:'c',id:it.id});advance();break}
+    case 'good':grade(byId(ses.items[ses.i].id),true);ses.good++;advance();break;
+    case 'pick':{const j=+g;if(ses){if(ses.picked!=null)break;ses.picked=j;const ok=ses.opts[j].ok;markMc(ses.items[ses.i].id,ok);ok?ses.good++:ses.again++}else if(qz){if(qz.picked!=null)break;qz.picked=j;const ok=qz.opts[j].ok;if(ok)qz.score++;markMc(qz.items[qz.i],ok)}render();break}
+    case 'next':advance();break;
+    case 'end':ses.fin=true;render();break;
+    case 'exit':ses=null;tab='today';render();break;
+    case 'qstart':qStart();break;
+    case 'ropen':readId=g;render();$('#main').scrollTop=0;break;
+    case 'rback':if(readSpeak){readSpeak=false;lis.tok++;if(synth)synth.cancel()}readId=null;render();$('#main').scrollTop=0;break;
+    case 'rspeak':if(readSpeak){readSpeak=false;lis.tok++;if(synth)synth.cancel();render()}else readAloud();break;
+    case 'range':st.range=g;save();render();break;
+    case 'pseg':st.planSeg=g;save();render();break;
+    case 'gocal':tab='plan';st.planSeg='cal';render();$('#main').scrollTop=0;break;
+    case 'calm':calM=new Date(calM.getFullYear(),calM.getMonth()+(+g),1);render();break;
+    case 'calsel':calSel=g;render();break;
+    case 'evedit':editEv=g;evErr='';render();{const f=$('#evForm');if(f)f.scrollIntoView({behavior:'smooth'})}break;
+    case 'evcancel':editEv=null;evErr='';render();break;
+    case 'evdel':if(armed===g){st.events=st.events.filter(e=>e.id!==g);if(editEv===g)editEv=null;armed=null;save()}else armed=g;render();break;
+    case 'tstart':{const sel=$('#t-s');st.lastT=sel.value;st.timer={sub:sel.value,t:Date.now()};save();render();break}
+    case 'tstop':if(st.timer){addTime(st.timer.sub,Math.min((Date.now()-st.timer.t)/1000,8*3600));st.timer=null;save()}render();break;
+    case 'qnext':qz.i++;qz.picked=null;if(qz.i<qz.items.length)qz.opts=mkOpts(mcById(qz.items[qz.i]));render();break;
+    case 'qclose':qz=null;render();break;
+    case 'lplay':lis.on?(lStop(),render()):lPlay();break;
+    case 'lprev':case 'lnext':lis.i=(lis.i+(a==='lnext'?1:-1)+lis.q.length)%lis.q.length;lis.ph='q';lis.on?lPlay():render();break;
+    case 'fixc':st.srs[g].lapses=0;save();render();break;
+    case 'fixm':st.mc[g]=0;save();render();break;
+    case 'open':st.sub=g;save();tab='today';lReset();render();break;
+    case 'del':if(armed===g){st.custom=st.custom.filter(c=>c.id!==g);delete st.srs[g];armed=null;save()}else armed=g;render();break;
+    case 'reset':if(armed==='reset'){st.srs={};st.mc={};st.log={};armed=null;save()}else armed='reset';render();break;
+  }
+});
+document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.item'))openDetail=d.open?d.dataset.id:(openDetail===d.dataset.id?null:openDetail)},true);
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='gap'){st.gap=+t.value;save()}
+  if(t.id==='goalOn'){st.goalOn=t.checked;save()}
+  if(t.id==='goalN'){const v=Math.round(+t.value);if(v>=1){st.goal=v;save()}}
+});
+document.addEventListener('submit',e=>{
+  if(e.target.id==='evForm'){e.preventDefault();
+    const rep=$('#e-rep').value,date=$('#e-date').value;
+    if(rep===''&&!date){evErr='Choose a date, or pick a day it repeats on.';render();return}
+    const ev={id:editEv||('e'+Date.now()),type:$('#e-type').value,s:$('#e-s').value,title:$('#e-title').value.trim(),weekly:rep===''?'':+rep,date:rep===''?date:'',time:$('#e-time').value,note:$('#e-note').value.trim()};
+    if(editEv)st.events=st.events.map(x=>x.id===editEv?ev:x);else st.events.push(ev);
+    if(ev.date){calSel=ev.date;const d=parseD(ev.date);calM=new Date(d.getFullYear(),d.getMonth(),1)}
+    editEv=null;evErr='';save();render();return}
+  if(e.target.id!=='addForm')return;e.preventDefault();
+  const q=$('#f-q').value.trim(),a=$('#f-a').value.trim();
+  if(!q||!a){formErr='Enter both a question and an answer.';render();return}
+  const br=s=>esc(s).replace(/\n/g,'<br>');
+  st.custom.push({id:'u'+Date.now(),s:$('#f-s').value,ch:$('#f-ch').value.trim()||'My cards',q:br(q),a:br(a),marks:$('#f-m').value.split('\n').map(x=>x.trim()).filter(Boolean).map(esc),miss:[],why:'',mine:true});
+  formErr='';save();render();
+});
+lReset();render();
+})();
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});</script>
+</body></html>
