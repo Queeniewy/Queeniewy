@@ -74,6 +74,7 @@ h1{font-family:var(--display);font-weight:800;font-size:2rem;line-height:1.1;mar
 .outline{background:var(--card);border:2px solid var(--edge)}
 .again{background:var(--pink-soft);color:var(--pink)}
 .good{background:var(--go-bg);color:var(--go-fg)}
+input[type=time],input[type=date]{-webkit-appearance:none;appearance:none;width:100%;min-width:0;min-height:48px;border:1.5px solid var(--soft);border-radius:12px;background:var(--bg);padding:10px 12px;font:inherit;color:var(--ink);text-align:left}input::-webkit-date-and-time-value{text-align:left}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .card{background:var(--card);border:2px solid var(--edge);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:14px}
 .eyebrow{display:flex;justify-content:space-between;gap:8px;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--pink)}
@@ -702,17 +703,30 @@ let calM=new Date();calM.setDate(1);let calSel=today(),editEv=null,evErr='';
 function occOn(d){const k=dkey(d),w=d.getDay();return st.events.filter(e=>(e.weekly!==''&&e.weekly!=null)?+e.weekly===w:e.date===k).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'))}
 const evName=e=>e.title?esc(e.title):((e.s&&e.s!=='none'?SN[e.s]+' ':'')+ETYPE[e.type].toLowerCase());
 const fmtT=t=>{if(!t)return '';let [h,m]=t.split(':').map(Number);const ap=h>=12?'pm':'am';h=h%12||12;return h+':'+String(m).padStart(2,'0')+' '+ap};
+/* length of a reminder or event, in minutes */
+const LENS=[15,30,45,60,75,90,105,120,150,180,210,240];
+const fmtL=n=>{if(!(n>0))return '';const h=Math.floor(n/60),m=n%60;return [h?h+' h':'',m?m+' min':''].filter(Boolean).join(' ')};
+const addM=(t,n)=>{const [h,m]=t.split(':').map(Number),x=(((h*60+m+n)%1440)+1440)%1440;return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')};
+const fmtR=(t,n)=>!t?fmtL(n):n>0?fmtT(t)+'–'+fmtT(addM(t,n))+' ('+fmtL(n)+')':fmtT(t);
+const lenOpts=n=>'<option value="">Not set</option>'+[...new Set(LENS.concat(n>0?[n]:[]))].sort((a,b)=>a-b).map(v=>`<option value="${v}" ${v===n?'selected':''}>${fmtL(v)}</option>`).join('');
+const timeFields=(p,t,n)=>`<div class="duo"><div class="field"><label for="${p}-time">Starts (optional)</label><input type="time" id="${p}-time" data-tm="${p}" value="${t||''}"></div><div class="field"><label for="${p}-end">Ends</label><input type="time" id="${p}-end" data-tm="${p}" value="${t&&n>0?addM(t,n):''}"></div></div><div class="field"><label for="${p}-len">How long</label><select id="${p}-len" data-tm="${p}">${lenOpts(n)}</select></div>`;
+function syncTm(t){const p=t.dataset.tm,a=$('#'+p+'-time'),z=$('#'+p+'-end'),l=$('#'+p+'-len'),n=+l.value||0;
+  if(t===z&&!z.value){l.value='';return}
+  if(t===z&&a.value){const m=x=>{const [h,k]=x.split(':').map(Number);return h*60+k},d=(m(z.value)-m(a.value)+1440)%1440;l.innerHTML=lenOpts(d);return}
+  if(t===z){if(n)a.value=addM(z.value,-n);return}
+  if(t===a&&a.value&&!n&&z.value)return syncTm(z);
+  z.value=a.value&&n?addM(a.value,n):''}
 const parseD=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
 const dayLabel=d=>{const t=new Date();t.setHours(0,0,0,0);const x=new Date(d);x.setHours(0,0,0,0);const n=Math.round((x-t)/DAY);return n===0?'Today':n===1?'Tomorrow':x.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})};
 function evRow(e,del){
-  const meta=[fmtT(e.time),(e.weekly!==''&&e.weekly!=null)?'Every '+WD[+e.weekly]:'',e.note?esc(e.note):''].filter(Boolean).join(' · ');
+  const meta=[fmtR(e.time,e.len),(e.weekly!==''&&e.weekly!=null)?'Every '+WD[+e.weekly]:'',e.note?esc(e.note):''].filter(Boolean).join(' · ');
   return `<div class="ev"><span class="etag ${e.type}">${ETYPE[e.type]}</span><div><b>${evName(e)}</b>${meta?`<span class="muted">${meta}</span>`:''}</div>${del?`<span style="display:flex;gap:6px"><button class="ghost sm" data-act="evedit" data-arg="${e.id}">Edit</button><button class="ghost sm" data-act="evdel" data-arg="${e.id}">${armed===e.id?'Delete?':'Delete'}</button></span>`:''}</div>`;
 }
 function nextExams(){const out=[];const t=new Date();t.setHours(0,0,0,0);st.events.filter(e=>(e.type==='exam'||e.type==='test')&&e.date&&!(e.weekly!==''&&e.weekly!=null)).forEach(e=>{const n=Math.round((parseD(e.date)-t)/DAY);if(n>=0)out.push({e,n})});return out.sort((a,b)=>a.n-b.n)}
 function vCal(){
   let h='';
   const ex=nextExams();
-  if(ex.length){const {e,n}=ex[0];h+=`<div class="goal"><span class="date" style="margin:0">Next exam</span><div class="row"><b style="font-size:1.1rem">${evName(e)}</b><span><span class="count">${n===0?'Today':n}</span>${n===0?'':' day'+(n>1?'s':'')}</span></div><span class="muted" style="font-size:.85rem">${dayLabel(parseD(e.date))}${e.time?' · '+fmtT(e.time):''}</span></div>`}
+  if(ex.length){const {e,n}=ex[0];h+=`<div class="goal"><span class="date" style="margin:0">Next exam</span><div class="row"><b style="font-size:1.1rem">${evName(e)}</b><span><span class="count">${n===0?'Today':n}</span>${n===0?'':' day'+(n>1?'s':'')}</span></div><span class="muted" style="font-size:.85rem">${dayLabel(parseD(e.date))}${e.time||e.len?' · '+fmtR(e.time,e.len):''}</span></div>`}
   const y=calM.getFullYear(),mo=calM.getMonth(),pad=(new Date(y,mo,1).getDay()+6)%7,dim=new Date(y,mo+1,0).getDate(),tk=today();
   h+=`<div class="panel"><div class="row"><button class="ghost sm" data-act="calm" data-arg="-1" aria-label="Previous month">‹</button><h2>${calM.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</h2><button class="ghost sm" data-act="calm" data-arg="1" aria-label="Next month">›</button></div><div class="cal">${['M','T','W','T','F','S','S'].map(x=>`<span class="dow">${x}</span>`).join('')}${'<span></span>'.repeat(pad)}`;
   for(let d=1;d<=dim;d++){const dt=new Date(y,mo,d),k=dkey(dt),ev=occOn(dt);h+=`<button class="${k===tk?'now':''} ${k===calSel?'sel':''}" data-act="calsel" data-arg="${k}" aria-label="${dt.toDateString()}">${d}<span class="dots">${ev.slice(0,3).map(e=>`<i class="${e.type}"></i>`).join('')}</span></button>`}
@@ -724,8 +738,8 @@ function vCal(){
     <div class="field"><label for="e-s">Subject</label><select id="e-s"><option value="none">None</option>${SUBJ.map(([id,n])=>`<option value="${id}" ${(E?E.s:'')===id?'selected':''}>${n}</option>`).join('')}</select></div></div>
     <div class="field"><label for="e-title">Name (optional)</label><input type="text" id="e-title" placeholder="Chem uniform test" value="${E?esc(E.title||''):''}"></div>
     <div class="field"><label for="e-rep">Repeats</label><select id="e-rep"><option value="">Doesn't repeat</option>${WD.map((n,i)=>`<option value="${i}" ${E&&E.weekly!==''&&E.weekly!=null&&+E.weekly===i?'selected':''}>Every ${n}</option>`).join('')}</select></div>
-    <div class="grid2"><div class="field"><label for="e-date">Date</label><input type="date" id="e-date" value="${E?E.date||'':calSel}"></div>
-    <div class="field"><label for="e-time">Time</label><input type="time" id="e-time" value="${E?E.time||'':''}"></div></div>
+    <div class="field"><label for="e-date">Date</label><input type="date" id="e-date" value="${E?E.date||'':calSel}"></div>
+    ${timeFields('e',E?E.time:'',E?E.len:0)}
     <div class="field"><label for="e-note">Note (optional)</label><input type="text" id="e-note" placeholder="Paper 1, Ch.40–44" value="${E?esc(E.note||''):''}"></div>
     ${evErr?`<p class="err">${evErr}</p>`:''}
     <button class="btn primary wide" type="submit">${E?'Save changes':'Add to calendar'}</button>${E?'<button class="btn outline wide" type="button" data-act="evcancel">Cancel</button>':''}</form>`;
@@ -763,18 +777,18 @@ function remSet(wk,id,o){const w=st.rem[wk]||(st.rem[wk]={});w[id]=Object.assign
 function remList(off){
   const wk=wkey(off);
   const a=autoPlan(off).map(x=>Object.assign(x,remRec(wk,x.id).text?{text:remRec(wk,x.id).text}:{}));
-  const o=st.own.filter(x=>x.every?x.from<=wk:x.wk===wk).map(x=>({id:x.id,day:x.day,time:x.time,text:x.text,tag:x.every?'Every week':'Mine',own:1,every:x.every}));
+  const o=st.own.filter(x=>x.every?x.from<=wk:x.wk===wk).map(x=>({id:x.id,day:x.day,time:x.time,len:x.len,text:x.text,tag:x.every?'Every week':'Mine',own:1,every:x.every}));
   return a.concat(o).filter(x=>!remRec(wk,x.id).hide).map(x=>Object.assign(x,{done:!!remRec(wk,x.id).done})).sort((p,q)=>(p.day===''?9:p.day)-(q.day===''?9:q.day)||(p.time||'99').localeCompare(q.time||'99'));
 }
 const TICK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
 function remRow(x,off,ed){
   const open=ed&&remEdit===x.id;
-  return `<div class="rm ${x.done?'dn':''} ${remPop===x.id?'pop':''}"><button class="rm-c" data-act="remtick" data-arg="${off}:${x.id}" role="checkbox" aria-checked="${x.done}" aria-label="${esc(x.text)}">${TICK}</button><${ed?`button data-act="remedit" data-arg="${x.id}"`:'div'} class="rm-t"><span>${esc(x.text)}</span><small>${[x.day!==''&&x.day!=null?DN[x.day]:'Any day',fmtT(x.time),x.tag].filter(Boolean).join(' · ')}</small></${ed?'button':'div'}></div>`+(open?remForm(x):'');
+  return `<div class="rm ${x.done?'dn':''} ${remPop===x.id?'pop':''}"><button class="rm-c" data-act="remtick" data-arg="${off}:${x.id}" role="checkbox" aria-checked="${x.done}" aria-label="${esc(x.text)}">${TICK}</button><${ed?`button data-act="remedit" data-arg="${x.id}"`:'div'} class="rm-t"><span>${esc(x.text)}</span><small>${[x.day!==''&&x.day!=null?DN[x.day]:'Any day',fmtR(x.time,x.len),x.tag].filter(Boolean).join(' · ')}</small></${ed?'button':'div'}></div>`+(open?remForm(x):'');
 }
 function remForm(x){
   const n=!x;x=x||{text:'',day:'',time:''};
   return `<form class="panel rm-f" id="remForm" data-id="${n?'':x.id}"><div class="field"><label for="rm-text">${n?'What do you need to do?':'Change the words'}</label><input type="text" id="rm-text" maxlength="140" required value="${esc(x.text)}" placeholder="e.g. Hand in the SBA script"></div>
-  ${n||x.own?`<div class="duo"><div class="field"><label for="rm-day">Day</label><select id="rm-day"><option value="">Any day</option>${DN.map((d,i)=>`<option value="${i}" ${x.day===i?'selected':''}>${d}</option>`).join('')}</select></div><div class="field"><label for="rm-time">Time (optional)</label><input type="time" id="rm-time" value="${x.time||''}"></div></div><div class="row"><label for="rm-every">Repeat every week</label><input type="checkbox" id="rm-every" ${x.every?'checked':''}></div>`:''}
+  ${n||x.own?`<div class="field"><label for="rm-day">Day</label><select id="rm-day"><option value="">Any day</option>${DN.map((d,i)=>`<option value="${i}" ${x.day===i?'selected':''}>${d}</option>`).join('')}</select></div>${timeFields('rm',x.time,x.len)}<div class="row"><label for="rm-every">Repeat every week</label><input type="checkbox" id="rm-every" ${x.every?'checked':''}></div>`:''}
   <div class="duo"><button class="btn good" type="submit">${n?'Add':'Save'}</button><button class="btn outline" type="button" data-act="remcancel">Cancel</button></div>
   ${n?'':`<div class="duo"><button class="ghost" type="button" data-act="remcal" data-arg="${x.id}">Add to Calendar</button><button class="ghost" type="button" data-act="remdel" data-arg="${x.id}">${armed==='rm'+x.id?'Tap again to delete':x.own?'Delete':'Remove from this week'}</button></div>`}</form>`;
 }
@@ -799,8 +813,8 @@ function remToday(){
   ${fresh&&last.length?`<div class="trap"><p><b>A new week has started.</b> ${last.length} thing${last.length>1?'s':''} left from last week.</p><div class="duo"><button class="ghost" data-act="remcarry">Move to this week</button><button class="ghost" data-act="remseen">Leave them</button></div></div>`:''}
   ${l.length?remProg(l):''}<div class="rms">${just.concat(show).slice(0,5).map(x=>remRow(x,0,false)).join('')||`<p class="src" style="margin:0">${l.length?(left.length?'Nothing due today. You are on track.':'Everything is done. Enjoy your rest.'):'Add what you need to do this week.'}</p>`}</div></section>`;
 }
-function remIcs(title,d,time,weekly){
-  const z=n=>String(n).padStart(2,'0'),[H,M]=(time||'17:00').split(':').map(Number),ds=d.getFullYear()+z(d.getMonth()+1)+z(d.getDate()),e=new Date(d.getFullYear(),d.getMonth(),d.getDate(),H,M+15),q=x=>x.replace(/([\\,;])/g,'\\$1');
+function remIcs(title,d,time,weekly,len){
+  const z=n=>String(n).padStart(2,'0'),[H,M]=(time||'17:00').split(':').map(Number),ds=d.getFullYear()+z(d.getMonth()+1)+z(d.getDate()),e=new Date(d.getFullYear(),d.getMonth(),d.getDate(),H,M+(len>0?len:15)),q=x=>x.replace(/([\\,;])/g,'\\$1');
   const txt=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Pocket DSE//EN','BEGIN:VEVENT','UID:'+Date.now()+'@pocket-dse','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART:'+ds+'T'+z(H)+z(M)+'00','DTEND:'+e.getFullYear()+z(e.getMonth()+1)+z(e.getDate())+'T'+z(e.getHours())+z(e.getMinutes())+'00',weekly?'RRULE:FREQ=WEEKLY':'','SUMMARY:'+q(title),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+q(title),'TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].filter(Boolean).join('\r\n')+'\r\n';
   window.PD_LASTICS=txt;const file=new File([txt],'pocket-reminder.ics',{type:'text/calendar'});
   const open=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)};
@@ -963,7 +977,7 @@ document.addEventListener('click',e=>{
     case 'remdel':if(armed==='rm'+g){const o=st.own.find(x=>x.id===g);if(o){st.own=st.own.filter(x=>x.id!==g);st.delOwn[g]=Date.now();save()}else remSet(wkey(remOff),g,{hide:1});armed=null;remEdit=null}else armed='rm'+g;render();break;
     case 'remseen':st.seenWk=wkey(0);save(true);render();break;
     case 'remcarry':remList(-1).filter(x=>!x.done&&!x.every).forEach((x,i)=>{st.own.push({id:'o'+Date.now()+i,text:x.text,wk:wkey(0),day:'',time:'',t:Date.now()})});st.seenWk=wkey(0);save();render();break;
-    case 'remcal':{if(g==='weekly'){const d=monday(0);d.setDate(d.getDate()+6);remIcs('Pocket DSE: check next week\u2019s list',d,'21:15',true)}else{const x=remList(remOff).find(x=>x.id===g);if(x){const d=monday(remOff);d.setDate(d.getDate()+(x.day===''||x.day==null?(remOff?0:(new Date().getDay()+6)%7):x.day));remIcs(x.text,d,x.time,!!x.every)}}remMsg='If Calendar did not open, ask Claude to set this reminder for you.';const y=$('#main').scrollTop;render();$('#main').scrollTop=y;break}
+    case 'remcal':{if(g==='weekly'){const d=monday(0);d.setDate(d.getDate()+6);remIcs('Pocket DSE: check next week\u2019s list',d,'21:15',true)}else{const x=remList(remOff).find(x=>x.id===g);if(x){const d=monday(remOff);d.setDate(d.getDate()+(x.day===''||x.day==null?(remOff?0:(new Date().getDay()+6)%7):x.day));remIcs(x.text,d,x.time,!!x.every,x.len)}}remMsg='If Calendar did not open, ask Claude to set this reminder for you.';const y=$('#main').scrollTop;render();$('#main').scrollTop=y;break}
     case 'mvcopy':{const c=enc(payload());(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>{mvMsg='Copied. Open the other Pocket and paste it there.';render()}).catch(()=>{$('#mv-in').value=c;$('#mv-in').select()});break}
     case 'mvpaste':{try{const o=dec($('#mv-in').value);if(!o||o.v!==1)throw 0;merge(o);save();mvMsg='Done. Your progress has been added.'}catch(e){mvMsg='That code did not work. Copy the whole code and try again.'}render();break}
     case 'evdel':if(armed===g){st.events=st.events.filter(e=>e.id!==g);st.delEv[g]=Date.now();if(editEv===g)editEv=null;armed=null;save()}else armed=g;render();break;
@@ -983,6 +997,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('.topic')){if(d.open)lesOpen=d.dataset.les;else if(lesOpen===d.dataset.les)lesOpen=null;return}if(d.matches&&d.matches('.chap')){if(d.open)chOpen=d.dataset.ch;else if(chOpen===d.dataset.ch)chOpen=null;return}if(d.matches&&d.matches('details.item'))openDetail=d.open?d.dataset.id:(openDetail===d.dataset.id?null:openDetail)},true);
 document.addEventListener('change',e=>{
   const t=e.target;
+  if(t.dataset.tm)syncTm(t);
   if(t.id==='q-top'){qTop=t.value;render()}
   if(t.id==='fs'){st.fs=+t.value;save(true);setFs();render()}
   if(t.id==='gap'){st.gap=+t.value;save()}
@@ -995,14 +1010,14 @@ document.addEventListener('change',e=>{
 document.addEventListener('submit',e=>{
   if(e.target.id==='remForm'){e.preventDefault();const id=e.target.dataset.id,tx=$('#rm-text').value.trim();if(!tx)return;
     const own=!id||st.own.some(x=>x.id===id);
-    if(own){const dv=$('#rm-day').value,old=st.own.find(x=>x.id===id),it={id:id||'o'+Date.now(),text:tx,wk:old?old.wk:wkey(remOff),from:old&&old.from||wkey(remOff),every:$('#rm-every').checked?1:0,day:dv===''?'':+dv,time:$('#rm-time').value,t:Date.now()};
+    if(own){const dv=$('#rm-day').value,old=st.own.find(x=>x.id===id),it={id:id||'o'+Date.now(),text:tx,wk:old?old.wk:wkey(remOff),from:old&&old.from||wkey(remOff),every:$('#rm-every').checked?1:0,day:dv===''?'':+dv,time:$('#rm-time').value,len:+$('#rm-len').value||0,t:Date.now()};
       if(old)st.own=st.own.map(x=>x.id===id?it:x);else st.own.push(it);save()}
     else remSet(wkey(remOff),id,{text:tx});
     remEdit=null;render();return}
   if(e.target.id==='evForm'){e.preventDefault();
     const rep=$('#e-rep').value,date=$('#e-date').value;
     if(rep===''&&!date){evErr='Choose a date, or pick a day it repeats on.';render();return}
-    const ev={id:editEv||('e'+Date.now()),type:$('#e-type').value,s:$('#e-s').value,title:$('#e-title').value.trim(),weekly:rep===''?'':+rep,date:rep===''?date:'',time:$('#e-time').value,note:$('#e-note').value.trim(),t:Date.now()};
+    const ev={id:editEv||('e'+Date.now()),type:$('#e-type').value,s:$('#e-s').value,title:$('#e-title').value.trim(),weekly:rep===''?'':+rep,date:rep===''?date:'',time:$('#e-time').value,len:+$('#e-len').value||0,note:$('#e-note').value.trim(),t:Date.now()};
     if(editEv)st.events=st.events.map(x=>x.id===editEv?ev:x);else st.events.push(ev);
     if(ev.date){calSel=ev.date;const d=parseD(ev.date);calM=new Date(d.getFullYear(),d.getMonth(),1)}
     editEv=null;evErr='';save();render();return}

@@ -1,4 +1,4 @@
-const C='pocket-dse-v21';
+const C='pocket-dse-v22';
 const FILES=['./','index.html','cards.js','bio.js','phrases.js','quiz.js','manifest.webmanifest','pocket-180.png','pocket-192.png','pocket-512.png'];
 // Save a fresh copy of every file, then remove copies from older versions.
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()))});
