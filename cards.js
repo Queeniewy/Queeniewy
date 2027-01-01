@@ -814,3 +814,96 @@ T("ted-treasure","julian_treasure_how_to_speak_so_that_people_want_to_listen","H
  ["Best for Paper 4 and your SBA presentation: copy his pace and pauses.","Practice: record yourself for one minute and check pace, pitch and pauses.","Useful frame: First, … Second, … Finally, …"])
 );
 })();
+
+/* ---------- More TED Talks, January 2027 ---------- */
+(function(){
+function T(id,slug,title,speaker,themes,summary,vocab,use){
+  return {id:id,s:"eng",kind:"TED Talk",ted:slug,title:title,src:speaker+" · "+themes,
+   html:`<h3>What it's about</h3><p>${summary}</p>
+<h3>Useful words for this topic</h3><ol class="ins">${vocab.map(v=>`<li><mark>${v[0]}</mark>: ${v[1]}</li>`).join("")}</ol>
+<h3>Use it in DSE</h3><ol class="ins">${use.map(u=>`<li>${u}</li>`).join("")}</ol>
+<div class="pat"><h3>How to listen</h3><ol class="ins"><li>First time: just listen for the main idea.</li><li>Second time: turn on English subtitles and pause to note 3 new phrases.</li><li>Shadowing: replay one minute and say it together with the speaker, copying the stress and pauses.</li></ol></div>`};
+}
+window.PD_NOTES.push(
+T("ted-cutts","matt_cutts_try_something_new_for_30_days","Try something new for 30 days","Matt Cutts","Habits, goals",
+ "Cutts chose small challenges and did each one for 30 days, such as taking a photo every day or giving up sugar. He found that the time became more memorable and his confidence grew. His point is that small changes are easier to keep than big ones.",
+ [["form a habit","do something until it becomes automatic"],["a sustainable change","a change you can keep up"],["step out of your comfort zone","try something that feels unfamiliar"],["give something up","stop doing or having it"],["a sense of achievement","the good feeling after succeeding"]],
+ ["Writing: a speech to junior students about starting a good habit.","Speaking: Should schools run a 30-day challenge? Which one would you choose?","Try it yourself: 30 days of the night card, then write about it."]),
+T("ted-sivers","derek_sivers_how_to_start_a_movement","How to start a movement","Derek Sivers","Leadership, teamwork",
+ "Sivers shows a video of one man dancing alone in a field until others join him. He says the first follower is the one who turns a lone person into a leader, so we should value the people who have the courage to follow and support a good idea.",
+ [["the first follower","the first person who joins in"],["gain momentum","become stronger and faster"],["face ridicule","be laughed at"],["a tipping point","the moment when a small change becomes a big one"],["take the initiative","act first without being told"]],
+ ["Writing: What makes a good leader? Use the first follower as a fresh example.","Speaking: How can a club attract more members?","You can link it to your own team experience, such as your first aid team."]),
+T("ted-stjohn","richard_st_john_8_secrets_of_success","8 secrets of success","Richard St. John","Success, motivation",
+ "After years of interviews with successful people, St. John sums up what they have in common in eight ideas: passion, hard work, being good at something through practice, focus, pushing yourself, serving others, ideas and persistence. Luck and intelligence are not on his list.",
+ [["the key to success","the most important reason for success"],["persist","keep going in spite of problems"],["push yourself","make yourself try harder"],["serve others","do something of value for other people"],["innate ability","ability you are born with"]],
+ ["Writing: Is success more about effort or luck?","Speaking: Which of the eight matters most for students? Rank your top three.","Pair it with Duckworth's talk on grit."]),
+T("ted-walker","matt_walker_sleep_is_your_superpower","Sleep is your superpower","Matt Walker","Health, sleep",
+ "Walker, a sleep scientist, explains what sleep does for learning, memory and the immune system, and what goes wrong when we do not get enough. His practical advice is to keep regular sleeping hours and a cool bedroom.",
+ [["sleep deprivation","not getting enough sleep"],["consolidate memory","make memories stronger and more stable"],["the immune system","the body's defence against disease"],["a detrimental effect on","a harmful effect on"],["burn the midnight oil","study or work late into the night"]],
+ ["Writing: Should schools in Hong Kong start later?","Speaking: Why do so many teenagers sleep too little? What can be done?","In an essay, use the general idea. Do not quote a number unless you are sure of it."]),
+T("ted-suzuki","wendy_suzuki_the_brain_changing_benefits_of_exercise","The brain-changing benefits of exercise","Wendy Suzuki","Health, exercise",
+ "Suzuki, a neuroscientist, noticed that her own mood and attention improved when she began to exercise regularly. She explains that exercise can lift your mood at once, and that regular exercise helps protect the brain from diseases such as Alzheimer's.",
+ [["boost your mood","make you feel happier"],["a sedentary lifestyle","a way of life with too much sitting"],["cognitive function","thinking, memory and attention"],["long-lasting benefits","good effects that stay for a long time"],["regular exercise","exercise done often, on fixed days"]],
+ ["Writing: Should schools give more time to PE lessons?","Speaking: How can busy students stay active?","Use it against the argument that PE takes time away from studying."]),
+T("ted-winch","guy_winch_why_we_all_need_to_practice_emotional_first_aid","Why we all need to practise emotional first aid","Guy Winch","Mental health",
+ "Winch, a psychologist, points out that we look after a cut at once but ignore emotional pain such as loneliness, failure or rejection. He suggests emotional hygiene: notice when you are hurt, stop going over it again and again, and treat yourself as kindly as you would treat a friend.",
+ [["emotional hygiene","caring for your feelings every day"],["rejection","being refused or not accepted"],["dwell on something","keep thinking about something bad"],["self-esteem","how much you value yourself"],["seek support","ask for help"]],
+ ["Writing: a letter to the principal suggesting a mental health week.","Speaking: Why is it easier to talk about physical illness than mental health?","Good contrast to use: we treat the body but neglect the mind."]),
+T("ted-waldinger","robert_waldinger_what_makes_a_good_life_lessons_from_the_longest_study_on_happiness","What makes a good life?","Robert Waldinger","Happiness, relationships",
+ "Waldinger directs a study of adult life that had run for 75 years when he gave this talk. Its message is that good relationships, rather than money or fame, keep us happier and healthier. Quality matters more than the number of friends.",
+ [["social connections","relationships with other people"],["the quality of relationships","how good and close they are"],["isolated","alone and without contact"],["material wealth","money and possessions"],["stand the test of time","stay good for many years"]],
+ ["Writing: Does money bring happiness?","Speaking: Do teenagers spend enough time with their families?","Strong evidence for any topic on family, friendship or the elderly."]),
+T("ted-cain","susan_cain_the_power_of_introverts","The power of introverts","Susan Cain","Personality, school",
+ "Cain says schools and offices are designed for people who enjoy talking and working in groups, so quiet people are made to feel that something is wrong with them. She argues that many good ideas come from thinking alone, and asks for more freedom, privacy and time to think.",
+ [["an introvert","a person who gains energy from quiet time"],["outgoing","friendly and confident with people"],["solitude","being alone, in a good way"],["group work","working with others on a task"],["a stigma","a feeling of shame that society attaches to something"]],
+ ["Writing: Is group work the best way to learn?","Speaking: Should class participation count towards students' marks?","Careful: she is not against group work. She wants a better balance."]),
+T("ted-stuart","tristram_stuart_the_global_food_waste_scandal","The global food waste scandal","Tristram Stuart","Environment, food",
+ "Stuart looks in the bins behind shops and farms and finds huge amounts of good food thrown away, often only because of its shape or size. He asks businesses to waste less and the public to demand change, and says food that people can't eat can feed animals.",
+ [["food waste","food that is thrown away"],["cosmetic standards","rules about how food should look"],["edible","safe to eat"],["surplus food","food that is left over"],["hold companies accountable","make companies responsible for what they do"]],
+ ["Writing: a proposal to cut food waste in the school canteen.","Speaking: Who should do more about food waste, restaurants or customers?","Pair it with your sample essay on food warning labels."]),
+T("ted-wijsen","melati_and_isabel_wijsen_our_campaign_to_ban_plastic_bags_in_bali","Our campaign to ban plastic bags in Bali","Melati and Isabel Wijsen","Environment, youth",
+ "Two teenage sisters explain how they tried to rid their island of plastic bags. They collected signatures, organised beach clean-ups and finally persuaded the governor to commit to a Bali without plastic bags. They show that young people do not have to wait until they grow up to make a difference.",
+ [["launch a campaign","start organised action for a cause"],["sign a petition","add your name to a formal request"],["single-use plastic","plastic used once and thrown away"],["raise awareness","make more people know about a problem"],["make a difference","cause a real improvement"]],
+ ["Writing: a speech encouraging students to join a green campaign.","Speaking: Can teenagers really change government policy?","A good model for you: two young speakers with clear, steady voices."]),
+T("ted-thunberg","greta_thunberg_the_disarming_case_to_act_right_now_on_climate_change","The disarming case to act right now on climate change","Greta Thunberg","Environment, youth",
+ "Thunberg, who started a school strike outside the Swedish parliament, asks why people say climate change is urgent but carry on as before. She argues that we already have the facts and the solutions. What is missing is action.",
+ [["climate crisis","the serious danger from climate change"],["take immediate action","act at once"],["turn a blind eye to","pretend not to notice"],["carbon emissions","carbon dioxide released into the air"],["future generations","people who will live after us"]],
+ ["Writing: Is it right for students to miss school to protest?","Speaking: What can one person do about climate change?","Notice her short sentences and pauses. Copy them in your SBA."]),
+T("ted-pariser","eli_pariser_beware_online_filter_bubbles","Beware online \"filter bubbles\"","Eli Pariser","Technology, media",
+ "Pariser explains that websites choose what we see from what we clicked before. Two people can search for the same words and get different results. We end up in a bubble of things we already like, and miss facts and opinions that might challenge us.",
+ [["a filter bubble","seeing only what matches your own views"],["an algorithm","a set of rules a computer follows"],["tailored to","made to suit a particular person"],["a balanced view","an opinion that considers all sides"],["biased","unfairly favouring one side"]],
+ ["Writing: Is social media a reliable source of news?","Speaking: How can students check whether news is true?","Useful for media literacy questions in English and in CSD."]),
+T("ted-harris","tristan_harris_how_a_handful_of_tech_companies_control_billions_of_minds_every_day","How tech companies control billions of minds","Tristan Harris","Technology, attention",
+ "Harris, who used to work at Google, describes how apps compete for our attention with notifications, streaks and autoplay. He asks for technology that helps people spend time in the way they really want. The full title is \"How a handful of tech companies control billions of minds every day\".",
+ [["compete for attention","try to win people's interest"],["addictive","making you want more and more"],["manipulate","control in a clever, unfair way"],["a notification","a message alert on your phone"],["persuasive design","design that pushes you to act"]],
+ ["Writing: Should phones be banned in schools?","Speaking: Whose fault is phone addiction, users or companies?","Pair it with Turkle's talk for two sides of one topic."]),
+T("ted-khan","sal_khan_how_ai_could_save_not_destroy_education","How AI could save (not destroy) education","Sal Khan","Technology, education",
+ "Khan, founder of Khan Academy, believes AI can give every student a personal tutor and every teacher an assistant. In his examples, the AI does not give the answer. It asks questions so that the student works it out.",
+ [["a personal tutor","a teacher for one student"],["artificial intelligence","computer systems that can do tasks needing human thinking"],["bridge the gap","reduce the difference between two groups"],["safeguards","rules that prevent harm"],["a double-edged sword","something with both good and bad effects"]],
+ ["Writing: Should students be allowed to use AI for homework?","Speaking: Can AI replace teachers?","Ask yourself who benefits: he runs an education company. That is a good point for a balanced argument."]),
+T("ted-headlee","celeste_headlee_10_ways_to_have_a_better_conversation","10 ways to have a better conversation","Celeste Headlee","Speaking skills",
+ "Headlee, a radio host, gives ten simple rules. They include: do not multitask, ask open questions, say so when you don't know, don't compare your experience with theirs, keep it short, and above all, listen.",
+ [["an open-ended question","a question that needs more than yes or no"],["multitask","do several things at once"],["go off on a tangent","move away from the topic"],["be brief","use few words"],["an attentive listener","someone who listens carefully"]],
+ ["Paper 4: choose two of her rules and use them in your next group discussion.","Speaking: Has texting made us worse at talking?","Useful move: \"That's interesting. What makes you think so?\""]),
+T("ted-doudna","jennifer_doudna_how_crispr_lets_us_edit_our_dna","How CRISPR lets us edit our DNA","Jennifer Doudna","Science, ethics",
+ "Doudna helped to invent CRISPR-Cas9, a tool for changing DNA at a chosen place. It may treat genetic diseases, but it could also be used to create \"designer babies\". She asks scientists to pause and discuss what should be allowed.",
+ [["genetic disease","an illness caused by a change in the genes"],["edit genes","change particular pieces of DNA"],["ethical concerns","worries about right and wrong"],["a breakthrough","an important new discovery"],["play God","take control of things people think humans shouldn't"]],
+ ["Writing: Should parents be allowed to choose their baby's features?","Speaking: Who should decide the limits of gene editing?","Good listening practice for science words. The mechanism of CRISPR is extra reading, not something to memorise for Biology."]),
+T("ted-verghese","abraham_verghese_a_doctor_s_touch","A doctor's touch","Abraham Verghese","Medicine, care",
+ "Verghese, a doctor and writer, worries that doctors now look at the computer more than at the patient. He says examining a patient by hand is more than a way to find illness. It builds trust and tells the patient that someone cares.",
+ [["a physical examination","a doctor checking the patient's body"],["bedside manner","how a doctor treats patients"],["compassion","caring about someone who suffers"],["build trust","make someone believe in you"],["over-reliance on technology","depending on machines too much"]],
+ ["Writing: What makes a good doctor?","Speaking: Would you trust a robot doctor?","Worth keeping for later: it gives you something real to say about why you want to study medicine."]),
+T("ted-yousafzai","ziauddin_yousafzai_my_daughter_malala","My daughter, Malala","Ziauddin Yousafzai","Education, equality",
+ "The father of Malala explains how girls in many societies are taught to be quiet and obedient. He sent his daughter to school and encouraged her to speak. When people ask what he did, he says it is what he did not do: he did not clip her wings.",
+ [["gender equality","equal rights for men and women"],["the right to education","being allowed to go to school"],["clip someone's wings","limit someone's freedom"],["obedient","doing what you are told"],["empower","give someone the power to act"]],
+ ["Writing: How can parents help their children succeed?","Speaking: Is there still gender inequality in Hong Kong?","\"Clip her wings\" is a lovely phrase to borrow for essays about strict parents."])
+);
+/* theme and length, used by the contents list */
+const M={"ted-cutts":["Short talks",3],"ted-sivers":["Short talks",3],"ted-stjohn":["Short talks",3],"ted-duckworth":["Short talks",6],
+"ted-robinson":["School and learning",19],"ted-dweck":["School and learning",10],"ted-urban":["School and learning",14],"ted-khan":["School and learning",15],"ted-yousafzai":["School and learning",16],
+"ted-mcgonigal":["Health and happiness",14],"ted-walker":["Health and happiness",19],"ted-suzuki":["Health and happiness",13],"ted-winch":["Health and happiness",17],"ted-waldinger":["Health and happiness",13],"ted-verghese":["Health and happiness",18],
+"ted-turkle":["Technology and media",19],"ted-pariser":["Technology and media",9],"ted-harris":["Technology and media",17],"ted-doudna":["Technology and media",16],
+"ted-stuart":["Environment",14],"ted-wijsen":["Environment",11],"ted-thunberg":["Environment",11],
+"ted-treasure":["Speaking and people",10],"ted-headlee":["Speaking and people",11],"ted-cain":["Speaking and people",19],"ted-adichie":["Speaking and people",18]};
+window.PD_NOTES.forEach(n=>{if(M[n.id]){n.theme=M[n.id][0];n.min=M[n.id][1]}});
+})();
