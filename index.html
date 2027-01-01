@@ -324,7 +324,7 @@ function cardHTML(c,open){
   return h+'</article>';
 }
 function mcHTML(q,picked,opts){
-  return `<article class="card"><div class="eyebrow"><span>${SN[q.s]} · ${esc(q.ch)}</span><span>Multiple choice</span></div><h2 class="q">${q.q}</h2>
+  return `<article class="card"><div class="eyebrow"><span>${SN[q.s]} · ${esc(q.ch)}</span><span>${q.phr?'Pick the exact wording':'Multiple choice'}</span></div><h2 class="q">${q.q}</h2>
   <div class="opts">${opts.map((o,j)=>{let c='';if(picked!=null){if(o.ok)c='right';else if(j===picked)c='wrong'}return `<button class="opt ${c}" data-act="pick" data-arg="${j}" ${picked!=null?'disabled':''}>${o.t}</button>`}).join('')}</div>
   ${picked!=null?`<div class="sec"><h3>${opts[picked].ok?'Correct':'Not quite'}</h3><p>${q.why}</p></div>`:''}</article>`;
 }
