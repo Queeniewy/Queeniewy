@@ -202,7 +202,7 @@ textarea{min-height:76px;resize:vertical}
 .fig .lt{animation:lt 1.2s ease-in-out infinite}
 .tw{overflow-x:auto}.lt-t{border-collapse:collapse;width:100%;font-size:.95rem}.lt-t th,.lt-t td{border-bottom:1.5px solid var(--soft);padding:7px 8px 7px 0;text-align:left;vertical-align:top}.lt-t tr:first-child th{font-size:.85rem;color:var(--muted)}
 .trap{background:#FDEEF2;color:#3A3530;border-radius:12px;padding:12px 14px;margin:0}.trap p{margin:0 0 6px}.trap p:last-child{margin:0}
-.chap{background:var(--card);border:1.5px solid var(--soft);border-radius:16px;padding:14px 16px}.chap summary{cursor:pointer;list-style:none;display:flex;flex-direction:column;gap:3px;min-height:44px}.chap summary::-webkit-details-marker{display:none}.chap summary span{color:var(--muted);font-size:.9rem}.chap summary b{font-size:1.08rem}.chap-in{display:flex;flex-direction:column;gap:8px;margin-top:12px}.topic{border:1.5px solid var(--soft);border-radius:12px;padding:12px 14px;scroll-margin-top:12px}.topic summary b{font-size:1rem}.topic[open]{background:var(--pink-soft);border-color:var(--edge)}.toc{display:flex;flex-direction:column;gap:6px;margin-top:12px}.toc-i{display:grid;grid-template-columns:2.6em minmax(0,1fr);gap:6px;text-align:left;background:var(--card);border:0;border-radius:10px;padding:11px 12px;min-height:44px;font:inherit;color:inherit}.toc-i span:first-child{color:var(--muted)}.ted-i{grid-template-columns:3.8em minmax(0,1fr)}.ted-i small{display:block;color:var(--muted);font-size:.85rem}.chap>summary::after,.topic>summary::after{content:"Tap to open";color:var(--pink);font-size:.8rem}.chap[open]>summary::after,.topic[open]>summary::after{content:"Tap to close"}
+.chap{background:var(--card);border:1.5px solid var(--soft);border-radius:16px;padding:14px 16px}.chap summary{cursor:pointer;list-style:none;display:flex;flex-direction:column;gap:3px;min-height:44px}.chap summary::-webkit-details-marker{display:none}.chap summary span{color:var(--muted);font-size:.9rem}.chap summary b{font-size:1.08rem}.chap-in{display:flex;flex-direction:column;gap:8px;margin-top:12px}.topic{border:1.5px solid var(--soft);border-radius:12px;padding:12px 14px;scroll-margin-top:12px}.topic summary b{font-size:1rem}.topic[open]{background:var(--pink-soft);border-color:var(--edge)}.toc{display:flex;flex-direction:column;gap:6px;margin-top:12px}.toc-i{display:grid;grid-template-columns:2.6em minmax(0,1fr);gap:6px;text-align:left;background:var(--card);border:0;border-radius:10px;padding:11px 12px;min-height:44px;font:inherit;color:inherit}.toc-i span:first-child{color:var(--muted)}.ted-i{grid-template-columns:3.8em minmax(0,1fr)}.vx{display:flex;flex-direction:column;gap:8px}.vx-i{display:flex;flex-direction:column;gap:3px;text-align:left;background:var(--card);border:1.5px solid var(--soft);border-radius:12px;padding:12px 14px;font:inherit;color:inherit;line-height:1.5}.vx-i .zh{color:var(--muted);font-size:.92rem}.vxh .vx-i:not(.show)>b{font-size:0}.vxh .vx-i:not(.show)>b::after{content:'Tap to check';color:var(--pink);font-size:.95rem}.vxh .vx-i:not(.show) mark{background:var(--soft);color:transparent}.ted-i small{display:block;color:var(--muted);font-size:.85rem}.chap>summary::after,.topic>summary::after{content:"Tap to open";color:var(--pink);font-size:.8rem}.chap[open]>summary::after,.topic[open]>summary::after{content:"Tap to close"}
 .stars{color:#C0506E;letter-spacing:1px}
 @keyframes fl{to{stroke-dashoffset:-34}}
 @keyframes bend{0%,100%{transform:skewX(-16deg)}50%{transform:skewX(16deg)}}
@@ -237,6 +237,7 @@ textarea{min-height:76px;resize:vertical}
 
 <script src="cards.js"></script>
 <script src="bio.js"></script>
+<script src="phrases.js"></script>
 <script>
 (function(){
 const K='pocket-dse-v1', DAY=864e5, IV=[0,1,3,7,14,30,60];
@@ -514,7 +515,7 @@ function vListen(){
 }
 
 /* ---------- Read ---------- */
-const NOTES=window.PD_NOTES||[];let readId=null,readSpeak=false,tedOn=null;
+const NOTES=window.PD_NOTES||[];let vxHide=false,readId=null,readSpeak=false,tedOn=null;
 /* ---------- Lessons ---------- */
 const LES=window.PD_LESSONS||[];let lesId=null,lesI=0,lesStill=false,lesHide=false,chOpen=null,lesOpen=null;
 const CHT={'Ch 11':'Cell cycle and cell division','Ch 12':'Reproduction in flowering plants','Ch 13':'Reproduction in humans','Ch 15':'Detecting the environment','Ch 16':'Coordination in humans','Ch 17':'Movement in humans','Ch 18':'Homeostasis','Ch 19':'Ecosystems','Ch 28':'Biodiversity'};
@@ -552,16 +553,21 @@ function vRead(){
     if(n){track('r'+n.id,n.s,1200);
       return `<div class="ses-head"><button class="ghost" data-act="rback">‹ All notes</button><button class="ghost" data-act="rspeak">${readSpeak?'Stop':'Read aloud'}</button></div>
       <header><p class="date">${SN[n.s]} · ${esc(n.kind)}</p><h1 style="font-size:1.6rem">${esc(n.title)}</h1><p class="src" style="margin-top:6px">${esc(n.src||'')}</p></header>
-      ${n.ted?tedBox(n):''}<article class="prose">${n.html}</article>`}
+      ${n.ted?tedBox(n):''}${n.book?`<button class="btn outline" data-act="vxhide">${vxHide?'Show the phrases':'Hide the phrases and test myself'}</button>`:''}<article class="prose ${vxHide?'vxh':''}">${n.html}</article>`}
     readId=null;
   }
   let h=`<header><p class="date">Notes to read</p><h1>Read</h1></header>`+chips();
   const list=NOTES.filter(inSub),ll=LES.filter(inSub);
   if(!list.length&&!ll.length)return h+empty('reading notes');
   const dn=lesDone(),chs=[...new Set(ll.map(l=>l.ch))];
-  return h+`<div class="note-list">${chs.map(c=>{const g=ll.filter(l=>l.ch===c),k=g.filter(l=>dn[l.id]).length;return `<details class="chap" data-ch="${c}" ${chOpen===c?'open':''}><summary><span>${c}</span><b>${CHT[c]||''}</b><span>${g.length} lessons${k?` · ${k} done`:''}</span></summary><div class="chap-in">${g.map((n,gi)=>`<details class="topic" data-les="${n.id}" ${lesOpen===n.id?'open':''}><summary><b>${gi+1}. ${esc(n.title)}</b><span><span class="stars" aria-label="Importance ${n.imp} of 5">${'★'.repeat(n.imp)}</span> · ${n.steps.length} parts · about ${n.min} min${dn[n.id]?' · done':''}</span></summary><div class="toc"><button class="btn good" data-act="lesopen" data-arg="${n.id}">Start from the beginning</button>${n.steps.map((x,k)=>`<button class="toc-i" data-act="lesat" data-arg="${n.id}:${k}"><span>${gi+1}.${k+1}</span><span>${x.t}</span></button>`).join('')}<button class="toc-i" data-act="lesat" data-arg="${n.id}:${n.steps.length}"><span>${gi+1}.${n.steps.length+1}</span><span>Traps and exam questions</span></button></div></details>`).join('')}</div></details>`}).join('')}${tedList(list)}${list.filter(n=>!n.ted).map(n=>`<button class="note-item" data-act="ropen" data-arg="${n.id}"><span>${SN[n.s]} · ${esc(n.kind)}</span><b>${esc(n.title)}</b><span>${esc(n.src||'')}</span></button>`).join('')}</div>`;
+  return h+`<div class="note-list">${chs.map(c=>{const g=ll.filter(l=>l.ch===c),k=g.filter(l=>dn[l.id]).length;return `<details class="chap" data-ch="${c}" ${chOpen===c?'open':''}><summary><span>${c}</span><b>${CHT[c]||''}</b><span>${g.length} lessons${k?` · ${k} done`:''}</span></summary><div class="chap-in">${g.map((n,gi)=>`<details class="topic" data-les="${n.id}" ${lesOpen===n.id?'open':''}><summary><b>${gi+1}. ${esc(n.title)}</b><span><span class="stars" aria-label="Importance ${n.imp} of 5">${'★'.repeat(n.imp)}</span> · ${n.steps.length} parts · about ${n.min} min${dn[n.id]?' · done':''}</span></summary><div class="toc"><button class="btn good" data-act="lesopen" data-arg="${n.id}">Start from the beginning</button>${n.steps.map((x,k)=>`<button class="toc-i" data-act="lesat" data-arg="${n.id}:${k}"><span>${gi+1}.${k+1}</span><span>${x.t}</span></button>`).join('')}<button class="toc-i" data-act="lesat" data-arg="${n.id}:${n.steps.length}"><span>${gi+1}.${n.steps.length+1}</span><span>Traps and exam questions</span></button></div></details>`).join('')}</div></details>`}).join('')}${bookList(list)}${tedList(list)}${list.filter(n=>!n.ted&&!n.book).map(n=>`<button class="note-item" data-act="ropen" data-arg="${n.id}"><span>${SN[n.s]} · ${esc(n.kind)}</span><b>${esc(n.title)}</b><span>${esc(n.src||'')}</span></button>`).join('')}</div>`;
 }
 const THEMES=['Short talks','School and learning','Health and happiness','Technology and media','Environment','Speaking and people'];
+function bookList(list){
+  return [['lm','Language Master',['','Issue 1','Issue 2','Issue 3']],['elp','Exam Language Proficiency',null]].map(([b,name,gs])=>{const t=list.filter(n=>n.book===b);if(!t.length)return '';
+    const row=n=>`<button class="toc-i ted-i" data-act="ropen" data-arg="${n.id}"><span>${n.n}</span><span>${esc(n.title)}<small>${esc(n.src)}</small></span></button>`;
+    return `<details class="chap" data-ch="${b}" ${chOpen===b?'open':''}><summary><span>English</span><b>${name}</b><span>${t.length} topics · ${t.reduce((a,n)=>a+n.n,0)} phrases</span></summary><div class="chap-in">${gs?[1,2,3].map(g=>{const x=t.filter(n=>n.grp===g);return `<details class="topic" data-les="${b+g}" ${lesOpen===b+g?'open':''}><summary><b>${gs[g]}</b><span>${x.length} topics · ${x.reduce((a,n)=>a+n.n,0)} phrases</span></summary><div class="toc">${x.map(row).join('')}</div></details>`}).join(''):t.map(row).join('')}</div></details>`}).join('');
+}
 function tedList(list){
   const t=list.filter(n=>n.ted);if(!t.length)return '';
   return `<details class="chap" data-ch="ted" ${chOpen==='ted'?'open':''}><summary><span>English</span><b>TED Talks</b><span>${t.length} talks in ${THEMES.length} themes</span></summary><div class="chap-in">${THEMES.map((h,i)=>{const g=t.filter(n=>n.theme===h);return g.length?`<details class="topic" data-les="ted${i}" ${lesOpen==='ted'+i?'open':''}><summary><b>${h}</b><span>${g.length} talks · ${Math.min(...g.map(n=>n.min))} to ${Math.max(...g.map(n=>n.min))} min</span></summary><div class="toc">${g.map(n=>`<button class="toc-i ted-i" data-act="ropen" data-arg="${n.id}"><span>${n.min} min</span><span>${esc(n.title)}<small>${esc(n.src.split(' · ')[0])}</small></span></button>`).join('')}</div></details>`:''}).join('')}</div></details>`;
@@ -798,6 +804,8 @@ document.addEventListener('click',e=>{
     case 'lesstill':lesStill=!lesStill;render();break;
     case 'leshide':lesHide=!lesHide;render();break;
     case 'ropen':readId=g;render();$('#main').scrollTop=0;break;
+    case 'vxhide':vxHide=!vxHide;render();break;
+    case 'vxtap':b.classList.toggle('show');break;
     case 'tedplay':tedOn=g;render();break;
     case 'rback':tedOn=null;if(readSpeak){readSpeak=false;lis.tok++;if(synth)synth.cancel()}readId=null;render();$('#main').scrollTop=0;break;
     case 'rspeak':if(readSpeak){readSpeak=false;lis.tok++;if(synth)synth.cancel();render()}else readAloud();break;
