@@ -15,21 +15,21 @@
 <style>
 /* Layout: one-screen phone app. Scrolling main area, text tab bar at the bottom. Highlighter look: black ink, magenta, yellow marker. */
 :root{
-  --bg:#FAFAF7; --card:#FFFFFF; --ink:#111111; --muted:#5F5F5A; --soft:#E6E5DF; --edge:#111111;
-  --pink:#E8187C; --pink-soft:#FDE3EF; --hl:#FFE94D; --hl-ink:#111111;
-  --go-bg:#111111; --go-fg:#FFE94D; --ok:#127A45; --ok-soft:#DDF3E6;
+  --bg:#FDFBFA; --card:#FFFFFF; --ink:#3A3338; --muted:#6E646A; --soft:#EDE6E8; --edge:#D9AEBB;
+  --pink:#A94868; --pink-soft:#FBE9EE; --hl:#FFF1B8; --hl-ink:#3A3338;
+  --go-bg:#F6CBD6; --go-fg:#4A2433; --ok:#127A45; --ok-soft:#DDF3E6;
   --display:"Archivo","Helvetica Neue",Arial,sans-serif;
   --body:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0E0E0F; --card:#18181A; --ink:#F3F3F1; --muted:#A3A39D; --soft:#2C2C2F; --edge:#55555B;
-  --pink:#FF4FA0; --pink-soft:#3A1527; --hl:#FFE94D; --hl-ink:#111111;
-  --go-bg:#FFE94D; --go-fg:#111111; --ok:#4CD38A; --ok-soft:#14301F; color-scheme:dark}}
+  --pink:#F0A9BC; --pink-soft:#3A2730; --hl:#F3DE9B; --hl-ink:#2A2226;
+  --go-bg:#F0B8C7; --go-fg:#2E1A22; --ok:#4CD38A; --ok-soft:#14301F; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0E0E0F; --card:#18181A; --ink:#F3F3F1; --muted:#A3A39D; --soft:#2C2C2F; --edge:#55555B;
-  --pink:#FF4FA0; --pink-soft:#3A1527; --hl:#FFE94D; --hl-ink:#111111;
-  --go-bg:#FFE94D; --go-fg:#111111; --ok:#4CD38A; --ok-soft:#14301F; color-scheme:dark}
+  --pink:#F0A9BC; --pink-soft:#3A2730; --hl:#F3DE9B; --hl-ink:#2A2226;
+  --go-bg:#F0B8C7; --go-fg:#2E1A22; --ok:#4CD38A; --ok-soft:#14301F; color-scheme:dark}
 html,body{height:100%}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
 *{box-sizing:border-box}
@@ -185,6 +185,42 @@ textarea{min-height:76px;resize:vertical}
 .tedbox a.ghost{text-decoration:none;color:var(--ink);flex:none}
 .steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
 @media (prefers-reduced-motion: no-preference){.bar i{transition:width .4s}.opt,.btn,.tile{transition:background .15s,border-color .15s,transform .08s}}
+
+/* Biology lessons: soft colours, one step per screen */
+.fig{background:#fff;border:1.5px solid var(--soft);border-radius:18px;padding:6px;color:#4A3F45}
+.fig svg{display:block;width:100%;height:auto;max-height:52vh;font-family:var(--body)}
+.fig text{font-size:14px;font-weight:600;fill:#4A3F45;paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round}
+.fig .cap{font-size:14px;fill:#6B5F65}.fig .sm{font-size:13px;font-weight:500;stroke:none}
+.fig .ld{stroke:#4A3F45;stroke-width:1.2;fill:none}.fig .dt{fill:#4A3F45}
+.fig .lb{display:none}.fig .lb.on,.fig.all .lb{display:block}.fig .lb.on{opacity:1}.fig .lb.on text{fill:#A03A58;font-weight:700}.fig .lb.on .ld{stroke:#A03A58;stroke-width:1.8}
+.fig.hide .lb text{fill:transparent!important;stroke:transparent}
+.fig .waves,.fig .imp,.fig .flow{display:none}
+.fig.m-sound .waves,.fig.m-nerve .imp,.fig.m-hair .imp,.fig.m-fluid .flow{display:block}
+@keyframes wv{0%{transform:translateX(4px);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateX(180px);opacity:0}}
+@keyframes vb{0%,100%{transform:translateX(-2px)}50%{transform:translateX(3px)}}
+@keyframes lt{0%,100%{transform:translateX(-3px)}50%{transform:translateX(4px)}}
+.fig .lt{animation:lt 1.2s ease-in-out infinite}
+.tw{overflow-x:auto}.lt-t{border-collapse:collapse;width:100%;font-size:.95rem}.lt-t th,.lt-t td{border-bottom:1.5px solid var(--soft);padding:7px 8px 7px 0;text-align:left;vertical-align:top}.lt-t tr:first-child th{font-size:.85rem;color:var(--muted)}
+.trap{background:#FDEEF2;color:#3A3530;border-radius:12px;padding:12px 14px;margin:0}.trap p{margin:0 0 6px}.trap p:last-child{margin:0}
+.chap{background:var(--card);border:1.5px solid var(--soft);border-radius:16px;padding:14px 16px}.chap summary{cursor:pointer;list-style:none;display:flex;flex-direction:column;gap:3px;min-height:44px}.chap summary::-webkit-details-marker{display:none}.chap summary span{color:var(--muted);font-size:.9rem}.chap summary b{font-size:1.08rem}.chap-in{display:flex;flex-direction:column;gap:8px;margin-top:12px}.topic{border:1.5px solid var(--soft);border-radius:12px;padding:12px 14px;scroll-margin-top:12px}.topic summary b{font-size:1rem}.topic[open]{background:var(--pink-soft);border-color:var(--edge)}.toc{display:flex;flex-direction:column;gap:6px;margin-top:12px}.toc-i{display:grid;grid-template-columns:2.6em minmax(0,1fr);gap:6px;text-align:left;background:var(--card);border:0;border-radius:10px;padding:11px 12px;min-height:44px;font:inherit;color:inherit}.toc-i span:first-child{color:var(--muted)}.chap>summary::after,.topic>summary::after{content:"Tap to open";color:var(--pink);font-size:.8rem}.chap[open]>summary::after,.topic[open]>summary::after{content:"Tap to close"}
+.stars{color:#C0506E;letter-spacing:1px}
+@keyframes fl{to{stroke-dashoffset:-34}}
+@keyframes bend{0%,100%{transform:skewX(-16deg)}50%{transform:skewX(16deg)}}
+@keyframes lift{0%,100%{transform:translateY(3px)}50%{transform:translateY(-3px)}}
+.fig .w{animation:wv 2.4s linear infinite}
+.fig.m-drum .p-drum,.fig.m-bones .p-bones,.fig.m-bones .p-oval,.fig.m-fluid .stir,.fig.m-fluid .ov{animation:vb .5s ease-in-out infinite}
+.fig.m-fluid .stir,.fig.m-fluid .ov{animation-duration:1s}
+.fig.m-fluid .flow path{animation:fl 1s linear infinite}
+.fig.m-hair .hr{animation:bend 1s ease-in-out infinite}.fig.m-hair .lift{animation:lift 1s ease-in-out infinite}
+.fig.still *{animation-play-state:paused!important}
+.les h2{font-family:var(--display);font-size:1.35rem;line-height:1.25;margin:0}
+.les .txt{font-size:1.1rem;line-height:1.65;margin:0}
+.les .txt b{background:linear-gradient(transparent 58%,#F9D3DD 58%);font-weight:600}
+.les .wr{background:#FFF9E0;color:#3A3530;border-radius:12px;padding:12px 14px;margin:0;font-size:1rem}.les .wr small{display:block;font-weight:600;margin-bottom:2px}
+.les>.duo:last-child{position:sticky;bottom:-24px;background:var(--bg);padding:10px 0 14px;margin-bottom:-14px}
+.prog{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px}.prog button{height:28px;border:0;background:none;padding:11px 0}.prog i{display:block;height:6px;border-radius:6px;background:var(--soft)}.prog .d i{background:#EBA9BA}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .les .txt b{background:none;color:#F7B7C8}}
+@media (prefers-reduced-motion: reduce){.fig *{animation:none!important}}
 </style>
 
 <div class="app">
@@ -200,6 +236,7 @@ textarea{min-height:76px;resize:vertical}
 </div>
 
 <script src="cards.js"></script>
+<script src="bio.js"></script>
 <script>
 (function(){
 const K='pocket-dse-v1', DAY=864e5, IV=[0,1,3,7,14,30,60];
@@ -391,8 +428,79 @@ async function loop(tok){
 async function lPlay(){if(!lis.q.length)return;lis.on=true;lis.tok++;if(synth)synth.cancel();render();try{if(navigator.wakeLock&&!lis.lock)lis.lock=await navigator.wakeLock.request('screen')}catch(e){}loop(lis.tok)}
 function lStop(){lis.on=false;lis.tok++;if(synth)synth.cancel();try{lis.lock&&lis.lock.release()}catch(e){}lis.lock=null}
 function lReset(){lStop();lis.q=shuffle(cards().filter(inSub)).map(c=>c.id);lis.i=0;lis.ph='q'}
+
+/* ---------- Recordings: audio the user imports. Stays in IndexedDB on this device, never uploaded or synced. ---------- */
+let lseg='cards',recs=null,recId=null,recUrl=null,recMsg='',recBusy=false,recA=null,recB=null,recRate=1,recExam='dse',recYear='',recTick=0,recLast=0,recSave=0;
+const au=new Audio();au.preload='metadata';
+const idb=new Promise((ok,no)=>{try{const q=indexedDB.open('pocket-dse-audio',1);q.onupgradeneeded=()=>{q.result.createObjectStore('meta',{keyPath:'id'});q.result.createObjectStore('file')};q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}catch(e){no(e)}});
+idb.catch(()=>{});
+const tx=(mode,fn)=>idb.then(d=>new Promise((ok,no)=>{const t=d.transaction(['meta','file'],mode);const q=fn(t.objectStore('meta'),t.objectStore('file'));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error)}));
+const mmss=t=>{t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+const rec=()=>(recs||[]).find(x=>x.id===recId);
+const recSort=()=>recs.sort((a,b)=>(a.year||9999)-(b.year||9999)||a.name.localeCompare(b.name,undefined,{numeric:true}));
+function recLoad(){tx('readonly',m=>m.getAll()).then(l=>{recs=l||[];recSort();if(tab==='listen')render()}).catch(()=>{recs=[];recMsg='This browser can’t store recordings.';if(tab==='listen')render()})}
+const recPut=m=>tx('readwrite',M=>M.put(m)).catch(()=>{});
+async function recImport(files){
+  recBusy=true;let ok=0,bad=[];
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+  for(const f of files){
+    recMsg=`Importing ${ok+bad.length+1} of ${files.length}: ${f.name}`;render();
+    if(!(/^audio\//.test(f.type)||/\.(mp3|m4a|aac|wav|mp4)$/i.test(f.name))||/\.wma$/i.test(f.name)){bad.push(f.name+' (not a supported audio file)');continue}
+    if(recs.some(x=>x.name===f.name&&x.size===f.size)){bad.push(f.name+' (already added)');continue}
+    const y=f.name.match(/(19[89]\d|20[0-2]\d)/),m={id:'r'+Date.now().toString(36)+ok,name:f.name,size:f.size,exam:recExam,year:y?+y[1]:(/^(19|20)\d\d$/.test(recYear)?+recYear:null),pos:0,dur:0,marks:[]};
+    try{const buf=await f.arrayBuffer();await tx('readwrite',(M,F)=>{M.put(m);F.put(new Blob([buf],{type:f.type||'audio/mpeg'}),m.id)});recs.push(m);ok++}
+    catch(e){bad.push(f.name+(e&&e.name==='QuotaExceededError'?' (not enough storage)':' (could not be saved)'))}
+  }
+  recSort();recBusy=false;recYear='';recMsg=`${ok} added.`+(bad.length?' Skipped: '+bad.join(', '):'');render();
+}
+async function recOpen(id){
+  recClose();recId=id;recMsg='';render();
+  try{const b=await tx('readonly',(M,F)=>F.get(id));if(recId!==id)return;if(!b)throw 0;recUrl=URL.createObjectURL(b);au.src=recUrl;au.load()}catch(e){recMsg='This recording could not be opened. Delete it and import it again.';render()}
+}
+function recKeep(){const m=rec();if(m&&au.src&&au.readyState>0){m.pos=au.ended?0:au.currentTime;recPut(m)}}
+function recClose(){recKeep();au.pause();if(recUrl){URL.revokeObjectURL(recUrl);recUrl=null;au.removeAttribute('src');au.load()}recId=null;recA=recB=null}
+const recSeek=t=>{au.currentTime=Math.min(Math.max(0,t),au.duration||0);recPaint()};
+function recToggle(){if(au.paused){if(synth)synth.cancel();au.play().catch(()=>{recMsg='This file can’t be played on this device. Try an MP3 version.';render()})}else au.pause()}
+function recPaint(){const s=$('#rec-seek');if(!s)return;s.max=au.duration||0;s.value=au.currentTime;$('#rec-now').textContent=mmss(au.currentTime);$('#rec-dur').textContent=mmss(au.duration||0);const b=$('#rec-play');b.textContent=au.paused?'▶':'II';b.setAttribute('aria-label',au.paused?'Play':'Pause')}
+au.onloadedmetadata=()=>{au.playbackRate=recRate;const m=rec();if(!m)return;m.dur=au.duration;if(m.pos>0&&m.pos<au.duration-2)au.currentTime=m.pos;recPut(m);recPaint()};
+au.onplay=()=>{au.playbackRate=recRate;recLast=Date.now();recPaint();
+  if('mediaSession' in navigator){const m=rec();try{navigator.mediaSession.metadata=new MediaMetadata({title:m?m.name:'Recording',artist:'Pocket DSE'});navigator.mediaSession.setActionHandler('seekbackward',()=>recSeek(au.currentTime-5));navigator.mediaSession.setActionHandler('seekforward',()=>recSeek(au.currentTime+5))}catch(e){}}};
+const recTime=()=>{if(recLast){recTick+=Math.min((Date.now()-recLast)/1000,5);recLast=au.paused?0:Date.now()}if(recTick>=30||(au.paused&&recTick>=1)){addTime('eng',recTick);recTick=0}};
+au.onpause=()=>{recTime();recKeep();recPaint()};
+au.onended=()=>{recKeep();recPaint()};
+au.onerror=()=>{if(recUrl){recMsg='This file can’t be played on this device. Try an MP3 version.';render()}};
+au.ontimeupdate=()=>{if(recB!=null&&!au.paused&&au.currentTime>=recB)au.currentTime=recA;if(!au.paused)recTime();if(Date.now()-recSave>1e4){recSave=Date.now();recKeep()}recPaint()};
+window.addEventListener('pagehide',recKeep);
+document.addEventListener('input',e=>{if(e.target.id==='rec-seek')recSeek(+e.target.value);if(e.target.id==='rec-year')recYear=e.target.value.trim()});
+document.addEventListener('change',e=>{if(e.target.id==='rec-file'&&e.target.files.length)recImport([...e.target.files]);if(e.target.id==='rec-rate'){recRate=+e.target.value;au.playbackRate=recRate}});
+const lsegBar=()=>`<div class="seg" style="grid-template-columns:1fr 1fr"><button aria-pressed="${lseg==='cards'}" data-act="lseg" data-arg="cards">Cards</button><button aria-pressed="${lseg==='rec'}" data-act="lseg" data-arg="rec">Recordings</button></div>`;
+function vRec(){
+  const m=rec(),msg=recMsg?`<p class="src" role="status">${esc(recMsg)}</p>`:'';
+  if(m){
+    const rep=recB!=null?`Repeating ${mmss(recA)}–${mmss(recB)}`:recA!=null?`Starts at ${mmss(recA)}. Now choose the end.`:'';
+    return `<div class="ses-head"><button class="ghost" data-act="recback">‹ All recordings</button></div>
+    <header><p class="date">${m.exam==='al'?'A-level':'DSE'}${m.year?' · '+m.year:''}</p><h1 style="font-size:1.4rem;overflow-wrap:anywhere">${esc(m.name.replace(/\.\w+$/,''))}</h1></header>${msg}
+    <div class="panel"><input type="range" id="rec-seek" min="0" max="${au.duration||m.dur||0}" step="1" value="${au.currentTime||m.pos}" aria-label="Position" style="width:100%;height:28px;accent-color:var(--pink)">
+      <div class="row timer"><span id="rec-now">${mmss(au.currentTime||m.pos)}</span><span id="rec-dur">${mmss(au.duration||m.dur)}</span></div>
+      <div class="player"><button class="btn outline" data-act="recskip" data-arg="-5">−5 s</button><button class="round" id="rec-play" data-act="recplay" aria-label="${au.paused?'Play':'Pause'}">${au.paused?'▶':'II'}</button><button class="btn outline" data-act="recskip" data-arg="5">+5 s</button></div>
+      <div class="row"><label for="rec-rate">Speed</label><select id="rec-rate" style="width:auto">${[.7,.8,.9,1,1.1,1.25].map(x=>`<option value="${x}" ${x===recRate?'selected':''}>${x}×${x===1?' (exam)':''}</option>`).join('')}</select></div></div>
+    <button class="btn primary wide" data-act="recmark">Mark this part as wrong</button>
+    <div class="panel"><div class="row"><h2>Repeat a part</h2>${recA!=null?'<button class="ghost sm" data-act="recab" data-arg="off">Stop</button>':''}</div>
+      <div class="duo"><button class="ghost" data-act="recab" data-arg="a">Start here</button><button class="ghost" data-act="recab" data-arg="b" ${recA==null?'disabled style="opacity:.45"':''}>End here</button></div>${rep?`<p class="src">${rep}</p>`:''}</div>
+    <div class="panel"><h2>Parts to replay</h2>${m.marks.length?`<div>${m.marks.map((t,i)=>`<div class="row" style="padding:6px 0"><button class="ghost" data-act="recgo" data-arg="${t}">▶ ${mmss(t)}</button><button class="ghost sm" data-act="recunmark" data-arg="${i}">Done</button></div>`).join('')}</div>`:'<p class="src">None yet. Each mark starts 5 seconds before you tap.</p>'}</div>
+    <button class="ghost" data-act="recdel" data-arg="${m.id}">${armed==='rec'+m.id?'Tap again to delete':'Delete from this device'}</button>`;
+  }
+  if(!recs)return '<p class="src">Loading…</p>';
+  const grp=(ex,n)=>{const l=recs.filter(x=>x.exam===ex);return l.length?`<h2 class="sh">${n}</h2><div class="note-list">${l.map(x=>`<button class="note-item" data-act="recopen" data-arg="${x.id}"><b style="overflow-wrap:anywhere">${x.year&&!x.name.includes(x.year)?x.year+' · ':''}${esc(x.name.replace(/\.\w+$/,''))}</b><span>${x.dur?mmss(x.dur):Math.max(1,Math.round(x.size/1048576))+' MB'}${x.pos>1?' · stopped at '+mmss(x.pos):''}${x.marks.length?` · ${x.marks.length} to replay`:''}</span></button>`).join('')}</div>`:''};
+  const mb=recs.reduce((a,x)=>a+x.size,0)/1048576;
+  return `<div class="panel"><h2>Add recordings</h2><div class="seg" style="grid-template-columns:1fr 1fr"><button aria-pressed="${recExam==='dse'}" data-act="recexam" data-arg="dse">DSE</button><button aria-pressed="${recExam==='al'}" data-act="recexam" data-arg="al">A-level</button></div>
+    <div class="field"><label for="rec-year">Year (if the file name doesn’t show it)</label><input type="text" id="rec-year" inputmode="numeric" maxlength="4" placeholder="e.g. 1995" value="${esc(recYear)}"></div><input type="file" id="rec-file" accept="audio/*,.mp3,.m4a,.wav" multiple hidden><button class="btn primary" data-act="recadd" ${recBusy?'disabled':''}>${recBusy?'Importing…':'Choose audio files'}</button>${msg}
+    <p class="src">Save the files to your Files app first. They stay on this device and work offline. Import them separately on your iPhone and iPad.</p></div>`
+    +(recs.length?grp('dse','DSE')+grp('al','A-level')+`<p class="src">${recs.length} recording${recs.length>1?'s':''}, ${Math.round(mb)} MB on this device.</p>`:'');
+}
 function vListen(){
-  let h=`<header><p class="date">Hands-free</p><h1>Listen</h1></header>`+chips();
+  if(lseg==='rec')return `<header><p class="date">Past papers</p><h1>Listen</h1></header>`+lsegBar()+vRec();
+  let h=`<header><p class="date">Hands-free</p><h1>Listen</h1></header>`+lsegBar()+chips();
   if(!lis.q.length)return h+empty('cards');
   const c=byId(lis.q[lis.i]);if(!c){lReset();return vListen()}
   if(lis.on)track('l'+lis.tok+'-'+lis.i,c.s);
@@ -407,7 +515,38 @@ function vListen(){
 
 /* ---------- Read ---------- */
 const NOTES=window.PD_NOTES||[];let readId=null,readSpeak=false,tedOn=null;
+/* ---------- Lessons ---------- */
+const LES=window.PD_LESSONS||[];let lesId=null,lesI=0,lesStill=false,lesHide=false,chOpen=null,lesOpen=null;
+const CHT={'Ch 11':'Cell cycle and cell division','Ch 12':'Reproduction in flowering plants','Ch 13':'Reproduction in humans','Ch 15':'Detecting the environment','Ch 16':'Coordination in humans','Ch 17':'Movement in humans','Ch 18':'Homeostasis','Ch 19':'Ecosystems','Ch 28':'Biodiversity'};
+LES.sort((a,b)=>parseInt(a.ch.slice(3))-parseInt(b.ch.slice(3)));
+const lesDone=()=>{try{return JSON.parse(localStorage.getItem('pd-les')||'{}')}catch(e){return {}}};
+const lesMark=id=>{try{const d=lesDone();if(!d[id]){d[id]=1;localStorage.setItem('pd-les',JSON.stringify(d))}}catch(e){}};
+if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)lesStill=true;
+function vLesson(l){
+  track('les'+l.id,l.s,1200);
+  const n=l.steps.length,end=lesI>=n,p=l.steps[lesI];
+  let h=`<div class="ses-head"><button class="ghost" data-act="lesback">‹ Contents</button><span class="muted">${end?'Practice':`${lesI+1} of ${n}`}</span></div>
+  <div class="prog" role="group" aria-label="Steps">${l.steps.concat([{t:'Practice'}]).map((x,i)=>`<button class="${i<=lesI?'d':''}" data-act="lesgo" data-arg="${i}" aria-label="${esc(x.t)}" ${i===lesI?'aria-current="step"':''}><i></i></button>`).join('')}</div>`;
+  if(!end){
+    h+=`<article class="les" style="display:flex;flex-direction:column;gap:14px"><header><p class="date">${esc(l.title)}</p><h2>${p.t}</h2></header>
+    <div class="fig ${p.all?'all':''} ${(p.mv||'').split(' ').filter(Boolean).map(x=>'m-'+x).join(' ')} ${lesStill?'still':''} ${lesHide?'hide':''}" id="fig">${l.scenes[p.sc]}</div>
+    <div class="duo"><button class="ghost" data-act="lesstill">${lesStill?'Play animation':'Pause animation'}</button><button class="ghost" data-act="leshide">${lesHide?'Show labels':'Hide labels'}</button></div>
+    <p class="txt">${p.h}</p>${p.tb||''}${p.x?`<p class="wr"><small>In the exam, write</small>${p.x}</p>`:''}
+    <div class="duo"><button class="btn outline" data-act="lesgo" data-arg="${lesI-1}" ${lesI?'':'disabled style="opacity:.4"'}>Back</button><button class="btn good" data-act="lesgo" data-arg="${lesI+1}">${lesI===n-1?'Practice':'Next'}</button></div></article>`;
+  }else{
+    lesMark(l.id);const nx=LES[LES.indexOf(l)+1];
+    h+=`<article class="les" style="display:flex;flex-direction:column;gap:14px"><header><p class="date">${esc(l.title)}</p><h2>Practice</h2><p class="src" style="margin-top:6px"><span class="stars" aria-label="Importance ${l.imp} of 5">${'★'.repeat(l.imp)}${'☆'.repeat(5-l.imp)}</span> · ${esc(l.tested)}</p></header>
+    ${l.tr.length?`<div class="trap"><p><b>Common traps</b></p>${l.tr.map(x=>`<p>${x}</p>`).join('')}</div>`:''}
+    ${l.more.map(x=>`<details class="item"><summary>${x.t}</summary><div class="inner"><div class="txt" style="font-size:1rem">${x.h}</div></div></details>`).join('')}
+    <h2>Exam-style questions</h2><p class="src">Answer out loud first, then tap to check.</p>
+    ${l.qs.map(x=>`<details class="item"><summary>${x.q}</summary><div class="inner"><ul class="marks">${x.m.map(y=>`<li><span class="mk">1</span><span>${y}</span></li>`).join('')}</ul>${x.s?`<p class="src">${x.s}</p>`:''}</div></details>`).join('')}
+    <div class="duo"><button class="btn outline" data-act="lesgo" data-arg="${n-1}">Back</button>${nx?`<button class="btn good" data-act="lesopen" data-arg="${nx.id}">Next lesson</button>`:'<button class="btn good" data-act="lesback">All lessons</button>'}</div></article>`;
+  }
+  return h;
+}
+function lesAfter(){const f=$('#fig');if(!f)return;const l=LES.find(x=>x.id===lesId);l.steps[lesI].on.split(' ').forEach(k=>f.querySelectorAll('.lb.'+k).forEach(e=>e.classList.add('on')));const v=f.querySelector('svg');if(v&&v.pauseAnimations&&lesStill){v.setCurrentTime(.5);v.pauseAnimations()}}
 function vRead(){
+  {const l=LES.find(x=>x.id===lesId);if(l)return vLesson(l);lesId=null}
   if(readId){
     const n=NOTES.find(x=>x.id===readId);
     if(n){track('r'+n.id,n.s,1200);
@@ -417,9 +556,10 @@ function vRead(){
     readId=null;
   }
   let h=`<header><p class="date">Notes to read</p><h1>Read</h1></header>`+chips();
-  const list=NOTES.filter(inSub);
-  if(!list.length)return h+empty('reading notes');
-  return h+`<div class="note-list">${list.map(n=>`<button class="note-item" data-act="ropen" data-arg="${n.id}"><span>${SN[n.s]} · ${esc(n.kind)}</span><b>${esc(n.title)}</b><span>${esc(n.src||'')}</span></button>`).join('')}</div>`;
+  const list=NOTES.filter(inSub),ll=LES.filter(inSub);
+  if(!list.length&&!ll.length)return h+empty('reading notes');
+  const dn=lesDone(),chs=[...new Set(ll.map(l=>l.ch))];
+  return h+`<div class="note-list">${chs.map(c=>{const g=ll.filter(l=>l.ch===c),k=g.filter(l=>dn[l.id]).length;return `<details class="chap" data-ch="${c}" ${chOpen===c?'open':''}><summary><span>${c}</span><b>${CHT[c]||''}</b><span>${g.length} lessons${k?` · ${k} done`:''}</span></summary><div class="chap-in">${g.map((n,gi)=>`<details class="topic" data-les="${n.id}" ${lesOpen===n.id?'open':''}><summary><b>${gi+1}. ${esc(n.title)}</b><span><span class="stars" aria-label="Importance ${n.imp} of 5">${'★'.repeat(n.imp)}</span> · ${n.steps.length} parts · about ${n.min} min${dn[n.id]?' · done':''}</span></summary><div class="toc"><button class="btn good" data-act="lesopen" data-arg="${n.id}">Start from the beginning</button>${n.steps.map((x,k)=>`<button class="toc-i" data-act="lesat" data-arg="${n.id}:${k}"><span>${gi+1}.${k+1}</span><span>${x.t}</span></button>`).join('')}<button class="toc-i" data-act="lesat" data-arg="${n.id}:${n.steps.length}"><span>${gi+1}.${n.steps.length+1}</span><span>Traps and exam questions</span></button></div></details>`).join('')}</div></details>`}).join('')}${list.map(n=>`<button class="note-item" data-act="ropen" data-arg="${n.id}"><span>${SN[n.s]} · ${esc(n.kind)}</span><b>${esc(n.title)}</b><span>${esc(n.src||'')}</span></button>`).join('')}</div>`;
 }
 function tedBox(n){
   const url='https://www.ted.com/talks/'+n.ted;
@@ -611,13 +751,26 @@ function render(){
   tracked=false;
   main.innerHTML=ses?vSession():({today:vToday,quiz:vQuiz,listen:vListen,mistakes:vMistakes,read:vRead,plan:vPlan,library:vLibrary})[tab]();
   if(!tracked)flush();
+  lesAfter();
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const a=b.dataset.act,g=b.dataset.arg;
-  if(a!=='del'&&a!=='reset'&&a!=='evdel'&&a!=='syncoff')armed=null;
+  if(a!=='recdel'&&a!=='del'&&a!=='reset'&&a!=='evdel'&&a!=='syncoff')armed=null;
   switch(a){
-    case 'tab':if(tab==='listen'&&g!=='listen')lStop();if(readSpeak){readSpeak=false;lis.tok++;if(synth)synth.cancel()}tab=g;formErr='';if(g==='listen'&&!lis.q.length)lReset();render();$('#main').scrollTop=0;break;
+    case 'tab':if(tab==='listen'&&g!=='listen'){lStop();au.pause()}if(readSpeak){readSpeak=false;lis.tok++;if(synth)synth.cancel()}tab=g;formErr='';if(g==='listen'&&!lis.q.length)lReset();render();$('#main').scrollTop=0;break;
+    case 'lseg':lseg=g;lStop();au.pause();if(g==='rec'&&!recs)recLoad();render();break;
+    case 'recexam':recExam=g;render();break;
+    case 'recadd':$('#rec-file').click();break;
+    case 'recopen':recOpen(g);$('#main').scrollTop=0;break;
+    case 'recback':recClose();recMsg='';render();break;
+    case 'recplay':recToggle();break;
+    case 'recskip':recSeek(au.currentTime+(+g));break;
+    case 'recgo':recA=recB=null;recSeek(+g);if(au.paused)recToggle();render();break;
+    case 'recmark':{const m=rec(),t=Math.max(0,Math.floor(au.currentTime)-5);if(m&&!m.marks.includes(t)){m.marks.push(t);m.marks.sort((x,y)=>x-y);recPut(m)}render();break}
+    case 'recunmark':{const m=rec();m.marks.splice(+g,1);recPut(m);render();break}
+    case 'recab':if(g==='a'){recA=au.currentTime;recB=null}else if(g==='b'){if(recA!=null&&au.currentTime>recA+1){recB=au.currentTime;recSeek(recA);if(au.paused)recToggle()}}else recA=recB=null;render();break;
+    case 'recdel':if(armed==='rec'+g){armed=null;const id=g;recClose();recs=recs.filter(x=>x.id!==id);tx('readwrite',(M,F)=>{M.delete(id);F.delete(id)}).catch(()=>{});recMsg='Deleted.'}else armed='rec'+g;render();break;
     case 'sub':st.sub=g;save();qz=null;lReset();render();break;
     case 'start':startSession(+g,'normal');break;
     case 'mist':startSession(0,'mist');break;
@@ -633,6 +786,12 @@ document.addEventListener('click',e=>{
     case 'syncon':{const v=($('#sync-token').value||'').trim();if(!v){syncErr='Paste your token first.';render();break}syncErr='';st.sync={token:v};save(true);render();syncNow();break}
     case 'syncnow':syncNow();render();break;
     case 'syncoff':if(armed==='syncoff'){st.sync=null;armed=null;save(true)}else armed='syncoff';render();break;
+    case 'lesat':{const [a,k]=g.split(':');lesId=a;lesI=+k;lesHide=false;lesOpen=a;chOpen=(LES.find(x=>x.id===a)||{}).ch;render();$('#main').scrollTop=0;break}
+    case 'lesopen':lesId=g;lesOpen=g;chOpen=(LES.find(x=>x.id===g)||{}).ch;lesI=0;lesHide=false;render();$('#main').scrollTop=0;break;
+    case 'lesback':{const o=lesId;lesId=null;render();const e=document.querySelector(`.topic[data-les="${o}"]`);if(e)e.scrollIntoView({block:'start'});else $('#main').scrollTop=0;break}
+    case 'lesgo':{const l=LES.find(x=>x.id===lesId);lesI=Math.max(0,Math.min(+g,l.steps.length));render();$('#main').scrollTop=0;break}
+    case 'lesstill':lesStill=!lesStill;render();break;
+    case 'leshide':lesHide=!lesHide;render();break;
     case 'ropen':readId=g;render();$('#main').scrollTop=0;break;
     case 'tedplay':tedOn=g;render();break;
     case 'rback':tedOn=null;if(readSpeak){readSpeak=false;lis.tok++;if(synth)synth.cancel()}readId=null;render();$('#main').scrollTop=0;break;
@@ -658,7 +817,7 @@ document.addEventListener('click',e=>{
     case 'reset':if(armed==='reset'){st.srs={};st.mc={};st.mcT={};st.log={};st.resetAt=Date.now();armed=null;save()}else armed='reset';render();break;
   }
 });
-document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.item'))openDetail=d.open?d.dataset.id:(openDetail===d.dataset.id?null:openDetail)},true);
+document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('.topic')){if(d.open)lesOpen=d.dataset.les;else if(lesOpen===d.dataset.les)lesOpen=null;return}if(d.matches&&d.matches('.chap')){if(d.open)chOpen=d.dataset.ch;else if(chOpen===d.dataset.ch)chOpen=null;return}if(d.matches&&d.matches('details.item'))openDetail=d.open?d.dataset.id:(openDetail===d.dataset.id?null:openDetail)},true);
 document.addEventListener('change',e=>{
   const t=e.target;
   if(t.id==='gap'){st.gap=+t.value;save()}
