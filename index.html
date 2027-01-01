@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Pocket DSE</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="apple-touch-icon" href="pocket-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pocket DSE">
@@ -203,6 +203,14 @@ textarea{min-height:76px;resize:vertical}
 .tw{overflow-x:auto}.lt-t{border-collapse:collapse;width:100%;font-size:.95rem}.lt-t th,.lt-t td{border-bottom:1.5px solid var(--soft);padding:7px 8px 7px 0;text-align:left;vertical-align:top}.lt-t tr:first-child th{font-size:.85rem;color:var(--muted)}
 .trap{background:#FDEEF2;color:#3A3530;border-radius:12px;padding:12px 14px;margin:0}.trap p{margin:0 0 6px}.trap p:last-child{margin:0}
 .chap{background:var(--card);border:1.5px solid var(--soft);border-radius:16px;padding:14px 16px}.chap summary{cursor:pointer;list-style:none;display:flex;flex-direction:column;gap:3px;min-height:44px}.chap summary::-webkit-details-marker{display:none}.chap summary span{color:var(--muted);font-size:.9rem}.chap summary b{font-size:1.08rem}.chap-in{display:flex;flex-direction:column;gap:8px;margin-top:12px}.topic{border:1.5px solid var(--soft);border-radius:12px;padding:12px 14px;scroll-margin-top:12px}.topic summary b{font-size:1rem}.topic[open]{background:var(--pink-soft);border-color:var(--edge)}.toc{display:flex;flex-direction:column;gap:6px;margin-top:12px}.toc-i{display:grid;grid-template-columns:2.6em minmax(0,1fr);gap:6px;text-align:left;background:var(--card);border:0;border-radius:10px;padding:11px 12px;min-height:44px;font:inherit;color:inherit}.toc-i span:first-child{color:var(--muted)}.ted-i{grid-template-columns:3.8em minmax(0,1fr)}.vx{display:flex;flex-direction:column;gap:8px}.vx-i{display:flex;flex-direction:column;gap:3px;text-align:left;background:var(--card);border:1.5px solid var(--soft);border-radius:12px;padding:12px 14px;font:inherit;color:inherit;line-height:1.5}.vx-i .zh{color:var(--muted);font-size:.92rem}.vxh .vx-i:not(.show)>b{font-size:0}.vxh .vx-i:not(.show)>b::after{content:'Tap to check';color:var(--pink);font-size:.95rem}.vxh .vx-i:not(.show) mark{background:var(--soft);color:transparent}.ted-i small{display:block;color:var(--muted);font-size:.85rem}.chap>summary::after,.topic>summary::after{content:"Tap to open";color:var(--pink);font-size:.8rem}.chap[open]>summary::after,.topic[open]>summary::after{content:"Tap to close"}
+.cover{background:linear-gradient(135deg,#FBE4EA,#F6C9D5);color:#4A2433;border-radius:20px;padding:18px 18px 18px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}.cover h1{font-size:1.75rem}.cover p{margin:0;font-weight:500}.cover svg{width:96px;height:auto;flex:none}
+.rms{display:flex;flex-direction:column}.rm{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;border-bottom:1.5px solid var(--soft)}.rms .rm:last-child{border-bottom:0}
+.rm-c{width:44px;height:52px;border:0;background:none;padding:0;display:grid;place-items:center}.rm-c svg{width:28px;height:28px;border:2px solid var(--edge);border-radius:50%;padding:3px;background:var(--card);transition:background .2s,border-color .2s}.rm-c path{fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:22;stroke-dashoffset:22}
+.dn .rm-c svg{background:#DD8CA3;border-color:#DD8CA3}.dn .rm-c path{stroke-dashoffset:0}.rm-t{border:0;background:none;text-align:left;padding:10px 4px;color:inherit;display:flex;flex-direction:column;gap:2px;line-height:1.35}.rm-t small{color:var(--muted);font-size:.82rem}.dn .rm-t span{color:var(--muted);text-decoration:line-through;text-decoration-color:#DD8CA3}
+@keyframes pop{0%{transform:scale(.7)}45%{transform:scale(1.28)}100%{transform:scale(1)}}@keyframes draw{from{stroke-dashoffset:22}to{stroke-dashoffset:0}}@keyframes ring{from{box-shadow:0 0 0 0 rgba(221,140,163,.55)}to{box-shadow:0 0 0 16px rgba(221,140,163,0)}}
+.pop .rm-c svg{animation:pop .45s ease-out,ring .7s ease-out}.pop .rm-c path{animation:draw .35s .1s ease-out backwards}.rm-f{margin:8px 0 14px}.rm-f input[type=text],.rm-f input[type=time],.rm-f select{width:100%}
+@media (prefers-reduced-motion: reduce){.pop .rm-c svg,.pop .rm-c path{animation:none}}
+#mv-in{width:100%;border:1.5px solid var(--soft);border-radius:12px;padding:10px 12px;background:var(--bg);font-size:16px;overflow-wrap:anywhere}
 .stars{color:#C0506E;letter-spacing:1px}
 @keyframes fl{to{stroke-dashoffset:-34}}
 @keyframes bend{0%,100%{transform:skewX(-16deg)}50%{transform:skewX(16deg)}}
@@ -321,11 +329,13 @@ function mcHTML(q,picked,opts){
 const mkOpts=q=>shuffle(q.o.map((t,j)=>({t,ok:j===0})));
 
 /* ---------- Today ---------- */
+const COVER=`<svg viewBox="180 150 664 750" aria-hidden="true"><g transform="translate(512 0)"><g transform="translate(-512 0)"><g transform="rotate(9 620 420)"><rect x="470" y="170" width="300" height="470" rx="34" fill="#FFF3C4"/><path d="M520 250H710M520 310H680" stroke="#E9D48E" stroke-width="20" stroke-linecap="round"/></g><g transform="rotate(-8 420 430)"><rect x="268" y="196" width="330" height="480" rx="34" fill="#FFFDFB"/><path d="M322 282H540M322 344H540M322 406H470" stroke="#F0BECB" stroke-width="20" stroke-linecap="round"/></g><path d="M196 470H828V700C828 830 740 884 512 884S196 830 196 700Z" fill="#E59DB1"/><path d="M196 470H828V556H196Z" fill="#D9879E"/><path d="M232 600V700C232 800 300 846 512 846S792 800 792 700V600" fill="none" stroke="#FFF" stroke-opacity=".85" stroke-width="10" stroke-dasharray="26 20" stroke-linecap="round"/></g></g><path d="M512 786C420 726 404 690 404 656a54 54 0 0 1 108-16 54 54 0 0 1 108 16C620 690 604 726 512 786Z" fill="#FFF"/></svg>`;
 function vToday(){
   const cs=cards().filter(inSub),due=cs.filter(isDue).length,nw=cs.filter(isNew).length,m=mistakes(),mk=m.c.length+m.m.length;
   const done=logAt(today()),sk=streak();
   const ds=new Date().toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
-  let h=`<header><p class="date">${ds}</p><h1>Today</h1></header>`;
+  const hr=new Date().getHours();
+  let h=`<header class="cover"><div><p>${ds}</p><h1>${hr<12?'Good morning':hr<18?'Good afternoon':'Good evening'}</h1><p>${wnum(0)>=0?'Week '+(wnum(0)%2?'B':'A')+' · ':''}${wspan(0)}</p></div>${COVER}</header>`+remToday();
   if(st.goalOn)h+=`<section class="goal" aria-label="Daily goal"><div class="goal-row"><span><b>${done}</b> / ${st.goal} cards</span><span class="muted">${sk?sk+'-day streak':'Start your streak today'}</span></div><div class="bar"><i style="width:${Math.min(100,Math.round(done/st.goal*100))}%"></i></div><span class="muted" style="font-size:.85rem">Studied today: ${fmtDur(sum(timeIn(1)))}</span></section>`;
   {const te=occOn(new Date()),ex=nextExams().filter(x=>x.n<=30);
    if(te.length||ex.length){h+=`<section class="panel" style="gap:4px"><div class="row"><h2>Coming up</h2><button class="ghost sm" data-act="gocal">Calendar</button></div>${te.map(e=>evRow(e,false)).join('')}${ex.length?`<p style="margin:6px 0 0">${ex.slice(0,2).map(x=>`<span class="hl">${evName(x.e)}</span> ${x.n===0?'today':'in '+x.n+' day'+(x.n>1?'s':'')}`).join(' · ')}</p>`:''}</section>`}}
@@ -614,7 +624,7 @@ function vLibrary(){
     ${formErr?`<p class="err">${formErr}</p>`:''}
     <button class="btn primary wide" type="submit">Add card</button></form>`;
   if(st.custom.length){h+=`<h2 class="sh">Your cards</h2><div class="list">`;st.custom.forEach(c=>{h+=`<div class="panel" style="gap:6px"><span class="date" style="margin:0">${SN[c.s]} · ${esc(c.ch)}</span><span>${c.q}</span><button class="ghost" style="align-self:flex-start" data-act="del" data-arg="${c.id}">${armed===c.id?'Tap again to delete':'Delete'}</button></div>`});h+='</div>'}
-  h+=syncPanel();
+  h+=syncPanel()+movePanel();
   h+=voicePanel();
   h+=`<div class="panel"><h2>Daily goal</h2><label class="check"><input type="checkbox" id="goalOn" ${st.goalOn?'checked':''}> Show a daily goal</label>
     <div class="row"><label for="goalN">Cards per day</label><input type="number" id="goalN" min="5" max="200" step="5" value="${st.goal}" style="width:96px"></div></div>
@@ -681,15 +691,92 @@ function vCal(){
   return h;
 }
 function vPlan(){
-  return `<header><p class="date">Calendar and study time</p><h1>Plan</h1></header><div class="seg" role="group" aria-label="View" style="grid-template-columns:1fr 1fr">${[['cal','Calendar'],['time','Study time']].map(([k,n])=>`<button aria-pressed="${st.planSeg===k}" data-act="pseg" data-arg="${k}">${n}</button>`).join('')}</div>`+(st.planSeg==='cal'?vCal():vTimeBody());
+  return `<header><p class="date">Reminders, calendar and study time</p><h1>Plan</h1></header><div class="seg" role="group" aria-label="View" style="grid-template-columns:1fr 1fr 1fr">${[['rem','Reminders'],['cal','Calendar'],['time','Study time']].map(([k,n])=>`<button aria-pressed="${st.planSeg===k}" data-act="pseg" data-arg="${k}">${n}</button>`).join('')}</div>`+(st.planSeg==='rem'?vRem():st.planSeg==='cal'?vCal():vTimeBody());
 }
+
+/* ---------- Weekly reminders ---------- */
+const WTOP={"ph": ["Temperature, heat and internal energy", "Change of state; heat transfer", "Gases", "Position and movement", "Newton’s laws", "Redo mistakes from the last five topics", "Moments; work, energy and power", "Momentum", "Projectile, circular motion, gravitation", "Nature of waves", "Reflection, refraction, lenses", "Wave nature of light; sound"], "ch": ["Atomic structure; Periodic Table", "Ionic and metallic bonding", "Covalent bonding; structures", "Metals: reactivity, extraction, corrosion", "Mole and reacting masses", "Redo mistakes from the last five topics", "Acids and bases", "Salts; volumetric analysis", "Fossil fuels; hydrocarbons", "Shapes; intermolecular forces", "Redox", "Chemical cells; electrolysis"], "bi": ["Molecules of life; cells", "Movement across membranes", "Enzymes and metabolism", "Nutrition in humans", "Gas exchange in humans", "Redo mistakes from the last five topics", "Transport in humans", "Plants: nutrition, gas exchange, transport", "Cell cycle and division", "Reproduction in plants", "Human reproduction", "Coordination; movement in humans"], "wy": ["論仁、論孝、論君子", "魚我所欲也", "逍遙遊（節錄）", "勸學（節錄）", "廉頗藺相如列傳（節錄）", "出師表", "師說", "始得西山宴遊記", "岳陽樓記", "六國論", "唐詩三首", "詞三首"]};
+if(!st.rem)st.rem={};if(!st.own)st.own=[];if(!st.delOwn)st.delOwn={};
+let remOff=0,remEdit=null,remMsg='',remPop='';
+const DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const monday=off=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7+7*(off||0));return d};
+const wkey=off=>dkey(monday(off));
+const wspan=off=>{const a=monday(off),b=new Date(a);b.setDate(b.getDate()+6);const f=(d,m)=>d.toLocaleDateString('en-GB',m?{day:'numeric',month:'short'}:{day:'numeric'});return (a.getMonth()===b.getMonth()?f(a):f(a,1))+'–'+f(b,1)};
+const wnum=off=>Math.round((monday(off)-new Date(2027,0,4,12))/(7*DAY));
+function autoPlan(off){
+  const i=wnum(off);if(i<0)return [];
+  const A=i%2===0,y=2012+Math.floor(i/2)%12,T=k=>i<12?WTOP[k][i]:'this week\u2019s topic';
+  return [['mc',1,'Maths Paper 2: 20 MC, timed','Past paper'],
+   ['p1',3,(A?'Chinese':'English')+' Paper 1: DSE '+y+', mark it the same day','Past paper'],
+   ['lis',5,A?'DSE listening '+y+', with Part B2':'A-level listening: one paper (tap to add the year)','Listening'],
+   ['mp1',6,'Maths Paper 1: DSE '+(2012+i%12)+', '+(A?'Section A':'Section A(2) and B'),'Past paper'],
+   ['fix',1,'Fix the listening mistakes from Saturday','Listening'],
+   ['wr',5,A?'English essay, about 400 words':'Chinese essay','Writing'],
+   ['phy',5,'Physics: '+T('ph'),'Topic'],['che',6,'Chemistry: '+T('ch'),'Topic'],['bio',5,'Biology: '+T('bi'),'Topic'],
+   ['txt',0,'Chinese set text: '+T('wy'),'Topic'],
+   ['ele',2,'Element homework','Homework'],['asp',4,'Aspire homework','Homework'],['bil',6,'Billy homework','Homework'],
+   ['rec',6,'Weekly recap, 6 subjects','Recap']].filter(a=>i||a[0]!=='fix').map(a=>({id:a[0],day:a[1],text:a[2],tag:a[3],auto:1}));
+}
+const remRec=(wk,id)=>(st.rem[wk]||{})[id]||{};
+function remSet(wk,id,o){const w=st.rem[wk]||(st.rem[wk]={});w[id]=Object.assign({},w[id],o,{t:Date.now()});save()}
+function remList(off){
+  const wk=wkey(off);
+  const a=autoPlan(off).map(x=>Object.assign(x,remRec(wk,x.id).text?{text:remRec(wk,x.id).text}:{}));
+  const o=st.own.filter(x=>x.every?x.from<=wk:x.wk===wk).map(x=>({id:x.id,day:x.day,time:x.time,text:x.text,tag:x.every?'Every week':'Mine',own:1,every:x.every}));
+  return a.concat(o).filter(x=>!remRec(wk,x.id).hide).map(x=>Object.assign(x,{done:!!remRec(wk,x.id).done})).sort((p,q)=>(p.day===''?9:p.day)-(q.day===''?9:q.day)||(p.time||'99').localeCompare(q.time||'99'));
+}
+const TICK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
+function remRow(x,off,ed){
+  const open=ed&&remEdit===x.id;
+  return `<div class="rm ${x.done?'dn':''} ${remPop===x.id?'pop':''}"><button class="rm-c" data-act="remtick" data-arg="${off}:${x.id}" role="checkbox" aria-checked="${x.done}" aria-label="${esc(x.text)}">${TICK}</button><${ed?`button data-act="remedit" data-arg="${x.id}"`:'div'} class="rm-t"><span>${esc(x.text)}</span><small>${[x.day!==''&&x.day!=null?DN[x.day]:'Any day',fmtT(x.time),x.tag].filter(Boolean).join(' · ')}</small></${ed?'button':'div'}></div>`+(open?remForm(x):'');
+}
+function remForm(x){
+  const n=!x;x=x||{text:'',day:'',time:''};
+  return `<form class="panel rm-f" id="remForm" data-id="${n?'':x.id}"><div class="field"><label for="rm-text">${n?'What do you need to do?':'Change the words'}</label><input type="text" id="rm-text" maxlength="140" required value="${esc(x.text)}" placeholder="e.g. Hand in the SBA script"></div>
+  ${n||x.own?`<div class="duo"><div class="field"><label for="rm-day">Day</label><select id="rm-day"><option value="">Any day</option>${DN.map((d,i)=>`<option value="${i}" ${x.day===i?'selected':''}>${d}</option>`).join('')}</select></div><div class="field"><label for="rm-time">Time (optional)</label><input type="time" id="rm-time" value="${x.time||''}"></div></div><div class="row"><label for="rm-every">Repeat every week</label><input type="checkbox" id="rm-every" ${x.every?'checked':''}></div>`:''}
+  <div class="duo"><button class="btn good" type="submit">${n?'Add':'Save'}</button><button class="btn outline" type="button" data-act="remcancel">Cancel</button></div>
+  ${n?'':`<div class="duo"><button class="ghost" type="button" data-act="remcal" data-arg="${x.id}">Add to Calendar</button><button class="ghost" type="button" data-act="remdel" data-arg="${x.id}">${armed==='rm'+x.id?'Tap again to delete':x.own?'Delete':'Remove from this week'}</button></div>`}</form>`;
+}
+const remProg=l=>{const d=l.filter(x=>x.done).length;return `<div class="goal-row"><span><b>${d}</b> / ${l.length} done</span><span class="muted">${l.length&&d===l.length?'All done. Well done!':l.length-d+' to go'}</span></div><div class="bar"><i style="width:${l.length?Math.round(d/l.length*100):0}%"></i></div>`};
+function vRem(){
+  const l=remList(remOff),i=wnum(remOff);
+  let h=`<div class="row"><button class="ghost" data-act="remwk" data-arg="-1" aria-label="Previous week">‹</button><div style="text-align:center"><b style="font-family:var(--display);font-size:1.15rem">${remOff===0?'This week':remOff===1?'Next week':remOff===-1?'Last week':'Week'}</b><br><span class="muted">${wspan(remOff)}${i>=0?' · Week '+(i%2?'B':'A'):''}</span></div><button class="ghost" data-act="remwk" data-arg="1" aria-label="Next week">›</button></div>`;
+  if(l.length)h+=`<section class="goal">${remProg(l)}</section>`;
+  if(i<0)h+=`<p class="src">Your timetable starts on Monday 4 January. Tap › to see its first week. You can add your own reminders now.</p>`;
+  h+=remEdit==='new'?remForm():`<button class="btn good" data-act="remedit" data-arg="new">+ Add a reminder</button>`;
+  if(remMsg)h+=`<p class="src" role="status">${esc(remMsg)}</p>`;
+  h+=`<section class="rms">${l.filter(x=>!x.done).concat(l.filter(x=>x.done)).map(x=>remRow(x,remOff,true)).join('')||'<p class="src">Nothing here yet.</p>'}</section>`;
+  return h+`<p class="src">Tap a circle when you finish. Tap the words to change them. Past paper years are suggestions, in order from 2012. 2024 to 2026 are saved for mocks.</p>
+  <div class="panel"><h2>Weekly alert</h2><p class="muted" style="margin:0">Pocket can't ring when it is closed. This puts a weekly alert in your phone's Calendar: every Sunday at 9:15 pm, check next week's list.</p><button class="ghost" data-act="remcal" data-arg="weekly">Add the weekly alert to Calendar</button></div>`;
+}
+function remToday(){
+  const l=remList(0),left=l.filter(x=>!x.done),day=(new Date().getDay()+6)%7;
+  const last=remList(-1).filter(x=>!x.done&&!x.every),fresh=st.seenWk!==wkey(0);
+  const show=left.filter(x=>x.day===day||x.day===''||x.day==null).concat(left.filter(x=>x.day!==''&&x.day!=null&&x.day<day));
+  const just=l.filter(x=>x.done&&remPop===x.id);
+  return `<section class="panel rem-p"><div class="row"><h2>This week</h2><button class="ghost sm" data-act="gorem">${l.length?'See all '+l.length:'Open'}</button></div>
+  ${fresh&&last.length?`<div class="trap"><p><b>A new week has started.</b> ${last.length} thing${last.length>1?'s':''} left from last week.</p><div class="duo"><button class="ghost" data-act="remcarry">Move to this week</button><button class="ghost" data-act="remseen">Leave them</button></div></div>`:''}
+  ${l.length?remProg(l):''}<div class="rms">${just.concat(show).slice(0,5).map(x=>remRow(x,0,false)).join('')||`<p class="src" style="margin:0">${l.length?(left.length?'Nothing due today. You are on track.':'Everything is done. Enjoy your rest.'):'Add what you need to do this week.'}</p>`}</div></section>`;
+}
+function remIcs(title,d,time,weekly){
+  const z=n=>String(n).padStart(2,'0'),[H,M]=(time||'17:00').split(':').map(Number),ds=d.getFullYear()+z(d.getMonth()+1)+z(d.getDate()),e=new Date(d.getFullYear(),d.getMonth(),d.getDate(),H,M+15),q=x=>x.replace(/([\\,;])/g,'\\$1');
+  const txt=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Pocket DSE//EN','BEGIN:VEVENT','UID:'+Date.now()+'@pocket-dse','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART:'+ds+'T'+z(H)+z(M)+'00','DTEND:'+e.getFullYear()+z(e.getMonth()+1)+z(e.getDate())+'T'+z(e.getHours())+z(e.getMinutes())+'00',weekly?'RRULE:FREQ=WEEKLY':'','SUMMARY:'+q(title),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+q(title),'TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].filter(Boolean).join('\r\n')+'\r\n';
+  window.PD_LASTICS=txt;const file=new File([txt],'pocket-reminder.ics',{type:'text/calendar'});
+  const open=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)};
+  try{if(navigator.canShare&&navigator.canShare({files:[file]}))return navigator.share({files:[file]}).catch(er=>{if(er.name!=='AbortError')open()});}catch(er){}
+  open();
+}
+/* ---------- Move progress between copies of the app ---------- */
+let mvMsg='';
+const enc=o=>'PDSE1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o)))),dec=t=>JSON.parse(decodeURIComponent(escape(atob(t.trim().replace(/^PDSE1:/,'').replace(/\s/g,'')))));
+const movePanel=()=>`<div class="panel"><h2>Move my progress</h2><p class="muted" style="margin:0">For a new icon or a new device. Copy the code here, then paste it in the other Pocket. Recordings are not included.</p><button class="btn good" data-act="mvcopy">Copy my progress code</button><div class="field"><label for="mv-in">Paste a code here</label><textarea id="mv-in" rows="3" placeholder="PDSE1:…"></textarea></div><button class="ghost" data-act="mvpaste">Add this progress</button>${mvMsg?`<p class="src" role="status">${esc(mvMsg)}</p>`:''}</div>`;
 
 /* ---------- Sync (private GitHub gist) ---------- */
 const SYNCF='pocket-dse-sync.json';let syncBusy=false;
 async function gh(path,opt){opt=opt||{};const h={'Authorization':'Bearer '+st.sync.token,'Accept':'application/vnd.github+json'};if(opt.body)h['Content-Type']='application/json';
   const r=await fetch('https://api.github.com'+path,{method:opt.method||'GET',headers:h,body:opt.body,cache:'no-store'});if(!r.ok)throw new Error(String(r.status));return r.json()}
 function payload(){const devices=Object.assign({},st.remote,{[st.dev]:{log:st.log,time:st.time,at:Date.now()}});
-  return {v:1,srs:st.srs,mc:st.mc,mcT:st.mcT,events:st.events,delEv:st.delEv,custom:st.custom,delCard:st.delCard,resetAt:st.resetAt||0,goal:{on:st.goalOn,n:st.goal,t:st.setT||0},devices}}
+  return {v:1,srs:st.srs,mc:st.mc,mcT:st.mcT,events:st.events,delEv:st.delEv,custom:st.custom,delCard:st.delCard,resetAt:st.resetAt||0,rem:st.rem,own:st.own,delOwn:st.delOwn,les:lesDone(),goal:{on:st.goalOn,n:st.goal,t:st.setT||0},devices}}
 const maxMap=(a,b)=>{const o=Object.assign({},a||{});for(const k in b||{})o[k]=Math.max(o[k]||0,b[k]);return o};
 function mergeList(a,b,del){const m={};(a||[]).concat(b||[]).forEach(x=>{if(!m[x.id]||(x.t||0)>(m[x.id].t||0))m[x.id]=x});return Object.values(m).filter(x=>!(del[x.id]>=(x.t||0)))}
 function merge(r){
@@ -700,6 +787,9 @@ function merge(r){
   const mc={},mcT={};[[st.mc,st.mcT],[r.mc||{},r.mcT||{}]].forEach(([m,T])=>{for(const id in m){const t=T[id]||0;if(ra&&t<=ra)continue;if(!(id in mcT)||t>mcT[id]){mc[id]=m[id];mcT[id]=t}}});st.mc=mc;st.mcT=mcT;
   st.delEv=maxMap(st.delEv,r.delEv);st.events=mergeList(st.events,r.events,st.delEv);
   st.delCard=maxMap(st.delCard,r.delCard);st.custom=mergeList(st.custom,r.custom,st.delCard);
+  st.delOwn=maxMap(st.delOwn,r.delOwn);st.own=mergeList(st.own,r.own,st.delOwn);
+  for(const w in r.rem||{}){const a=st.rem[w]||(st.rem[w]={});for(const id in r.rem[w])if(!a[id]||(r.rem[w][id].t||0)>(a[id].t||0))a[id]=r.rem[w][id]}
+  if(r.les)try{localStorage.setItem('pd-les',JSON.stringify(Object.assign(lesDone(),r.les)))}catch(e){}
   if(r.goal&&(r.goal.t||0)>(st.setT||0)){st.goalOn=r.goal.on;st.goal=r.goal.n;st.setT=r.goal.t}
   const rem={};const dv=r.devices||{};for(const d in dv){if(d!==st.dev)rem[d]=dv[d]}st.remote=rem;
 }
@@ -767,7 +857,7 @@ function render(){
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const a=b.dataset.act,g=b.dataset.arg;
-  if(a!=='recdel'&&a!=='del'&&a!=='reset'&&a!=='evdel'&&a!=='syncoff')armed=null;
+  if(a!=='recdel'&&a!=='remdel'&&a!=='del'&&a!=='reset'&&a!=='evdel'&&a!=='syncoff')armed=null;
   switch(a){
     case 'tab':if(tab==='listen'&&g!=='listen'){lStop();au.pause()}if(readSpeak){readSpeak=false;lis.tok++;if(synth)synth.cancel()}tab=g;formErr='';if(g==='listen'&&!lis.q.length)lReset();render();$('#main').scrollTop=0;break;
     case 'lseg':lseg=g;lStop();au.pause();if(g==='rec'&&!recs)recLoad();render();break;
@@ -816,6 +906,17 @@ document.addEventListener('click',e=>{
     case 'calsel':calSel=g;render();break;
     case 'evedit':editEv=g;evErr='';render();{const f=$('#evForm');if(f)f.scrollIntoView({behavior:'smooth'})}break;
     case 'evcancel':editEv=null;evErr='';render();break;
+    case 'gorem':tab='plan';st.planSeg='rem';remOff=0;save(true);render();$('#main').scrollTop=0;break;
+    case 'remtick':{const [o,id]=g.split(':'),wk=wkey(+o),on=!remRec(wk,id).done;remSet(wk,id,{done:on?1:0});remPop=on?id:'';const y=$('#main').scrollTop;render();$('#main').scrollTop=y;const k=remPop;if(on)setTimeout(()=>{if(remPop===k){remPop='';if(tab==='today'){const z=$('#main').scrollTop;render();$('#main').scrollTop=z}}},1100);break}
+    case 'remedit':remEdit=remEdit===g?null:g;remMsg='';{const y=$('#main').scrollTop;render();$('#main').scrollTop=y}{const f=$('#rm-text');if(f&&g==='new')f.focus()}break;
+    case 'remcancel':remEdit=null;render();break;
+    case 'remwk':remOff+=+g;remEdit=null;remMsg='';render();break;
+    case 'remdel':if(armed==='rm'+g){const o=st.own.find(x=>x.id===g);if(o){st.own=st.own.filter(x=>x.id!==g);st.delOwn[g]=Date.now();save()}else remSet(wkey(remOff),g,{hide:1});armed=null;remEdit=null}else armed='rm'+g;render();break;
+    case 'remseen':st.seenWk=wkey(0);save(true);render();break;
+    case 'remcarry':remList(-1).filter(x=>!x.done&&!x.every).forEach((x,i)=>{st.own.push({id:'o'+Date.now()+i,text:x.text,wk:wkey(0),day:'',time:'',t:Date.now()})});st.seenWk=wkey(0);save();render();break;
+    case 'remcal':{if(g==='weekly'){const d=monday(0);d.setDate(d.getDate()+6);remIcs('Pocket DSE: check next week\u2019s list',d,'21:15',true)}else{const x=remList(remOff).find(x=>x.id===g);if(x){const d=monday(remOff);d.setDate(d.getDate()+(x.day===''||x.day==null?(remOff?0:(new Date().getDay()+6)%7):x.day));remIcs(x.text,d,x.time,!!x.every)}}remMsg='If Calendar did not open, ask Claude to set this reminder for you.';const y=$('#main').scrollTop;render();$('#main').scrollTop=y;break}
+    case 'mvcopy':{const c=enc(payload());(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>{mvMsg='Copied. Open the other Pocket and paste it there.';render()}).catch(()=>{$('#mv-in').value=c;$('#mv-in').select()});break}
+    case 'mvpaste':{try{const o=dec($('#mv-in').value);if(!o||o.v!==1)throw 0;merge(o);save();mvMsg='Done. Your progress has been added.'}catch(e){mvMsg='That code did not work. Copy the whole code and try again.'}render();break}
     case 'evdel':if(armed===g){st.events=st.events.filter(e=>e.id!==g);st.delEv[g]=Date.now();if(editEv===g)editEv=null;armed=null;save()}else armed=g;render();break;
     case 'tstart':{const sel=$('#t-s');st.lastT=sel.value;st.timer={sub:sel.value,t:Date.now()};save();render();break}
     case 'tstop':if(st.timer){addTime(st.timer.sub,Math.min((Date.now()-st.timer.t)/1000,8*3600));st.timer=null;save()}render();break;
@@ -841,6 +942,12 @@ document.addEventListener('change',e=>{
   if(t.id==='goalN'){const v=Math.round(+t.value);if(v>=1){st.goal=v;st.setT=Date.now();save()}}
 });
 document.addEventListener('submit',e=>{
+  if(e.target.id==='remForm'){e.preventDefault();const id=e.target.dataset.id,tx=$('#rm-text').value.trim();if(!tx)return;
+    const own=!id||st.own.some(x=>x.id===id);
+    if(own){const dv=$('#rm-day').value,old=st.own.find(x=>x.id===id),it={id:id||'o'+Date.now(),text:tx,wk:old?old.wk:wkey(remOff),from:old&&old.from||wkey(remOff),every:$('#rm-every').checked?1:0,day:dv===''?'':+dv,time:$('#rm-time').value,t:Date.now()};
+      if(old)st.own=st.own.map(x=>x.id===id?it:x);else st.own.push(it);save()}
+    else remSet(wkey(remOff),id,{text:tx});
+    remEdit=null;render();return}
   if(e.target.id==='evForm'){e.preventDefault();
     const rep=$('#e-rep').value,date=$('#e-date').value;
     if(rep===''&&!date){evErr='Choose a date, or pick a day it repeats on.';render();return}
